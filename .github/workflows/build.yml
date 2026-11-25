@@ -1,0 +1,132 @@
+name: Compilar instaladores
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (MSI + EXE moderno)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencias Python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+      - name: Executavel do aplicativo
+        run: python -m PyInstaller --clean --noconfirm --onefile --windowed --name "OpenTube MP3" --add-data "icon.ico;." main.py
+      - name: FFmpeg incorporado
+        shell: pwsh
+        run: ./Windows/baixar_ffmpeg.ps1
+      - name: WiX 5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.*
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: MSI + EXE moderno
+        shell: pwsh
+        run: ./Windows/ModernInstaller/build.ps1
+      - name: Instalador Inno Setup
+        shell: pwsh
+        run: |
+          choco install inno-setup --no-progress -y
+          & "C:\Program Files (x86)\Inno Setup 7\ISCC.exe" "Installer\setup.iss"
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Installer/output/*.msi
+            Installer/output/*Moderno.exe
+            Installer/output/*Setup-v*.exe
+          if-no-files-found: error
+
+  deb:
+    name: Ubuntu/Debian (.deb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python Linux/build_deb.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb
+          path: Installer/output/*.deb
+          if-no-files-found: error
+
+  rpm:
+    name: Fedora/RHEL (.rpm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: python Linux/rpm/build_rpm_source.py
+      - name: rpmbuild
+        run: |
+          mkdir -p rpmbuild
+          rpmbuild --define "_topdir $PWD/rpmbuild" \
+                   --define "_sourcedir $PWD/Installer/output" \
+                   -bb Linux/rpm/opentube-mp3.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-rpm
+          path: rpmbuild/RPMS/**/*.rpm
+          if-no-files-found: error
+
+  appimage:
+    name: AppImage universal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y python3 python3-tk ffmpeg fuse libfuse2
+      - run: bash Linux/appimage/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: Installer/output/*.AppImage
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
+      - run: flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+      - run: bash Linux/flatpak/build_flatpak.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-flatpak
+          path: Installer/output/*.flatpak
+          if-no-files-found: error
+
+  release:
+    name: Publicar release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, deb, rpm, appimage, flatpak]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true

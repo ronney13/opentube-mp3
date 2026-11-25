@@ -1,0 +1,4 @@
+# unica dependencia de terceiros. Instale com:
+#   py -3 -m pip install -r requirements.txt
+# O FFmpeg e um executavel separado (ver README.md).
+yt-dlp[default]

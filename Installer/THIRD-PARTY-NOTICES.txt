@@ -1,0 +1,31 @@
+OpenTube MP3 - Avisos de terceiros / Third-party notices
+=========================================================
+
+Este programa inclui componentes de código aberto. Seus códigos-fonte e
+licenças estão disponíveis nos endereços abaixo.
+
+1) yt-dlp  -  https://github.com/yt-dlp/yt-dlp
+   Licença: Unlicense (domínio público).
+   Uso: localizar e baixar os streams de vídeo/áudio.
+   Observação: o yt-dlp vem incorporado dentro de "OpenTube MP3.exe".
+
+2) FFmpeg  -  https://ffmpeg.org/
+   Licença: GNU General Public License (GPL) - build "full" distribuído
+   por gyan.dev (https://www.gyan.dev/ffmpeg/builds/).
+   Uso: extrair e converter o áudio para MP3/M4A/OGG.
+   Código-fonte: https://ffmpeg.org/download.html
+   O arquivo ffmpeg.exe é distribuído ao lado do programa.
+
+3) Python 3.12  -  https://www.python.org/
+   Licença: Python Software Foundation License.
+   Uso: runtime incorporado dentro de "OpenTube MP3.exe" via PyInstaller.
+
+4) PyInstaller  -  https://pyinstaller.org/
+   Licença: GPLv2 com exceção para arquivos gerados (os executáveis
+   produzidos não são obrigados a ser GPL).
+
+5) Tkinter / Tcl-Tk  -  https://www.tcl.tk/
+   Licença: Tcl/Tk License (tipo BSD).
+
+O código do OpenTube MP3 é licenciado sob MIT (veja LICENSE).
+Nenhum código do 4K YouTube to MP3 foi copiado: a implementação é original.

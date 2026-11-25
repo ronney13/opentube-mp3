@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+settings.json
+
+# Binarios gerados (publicar em GitHub Releases, nao no Git)
+Installer/output/
+Installer/payload/ffmpeg.exe
+*.msi
+*.exe
+*.deb
+*.rpm
+*.AppImage
+*.flatpak
+rpmbuild/
+!Linux/rpm/*.spec
+
+# Ferramentas/artefatos locais
+.wix/
+*.wixpdb

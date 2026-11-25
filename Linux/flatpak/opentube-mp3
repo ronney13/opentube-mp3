@@ -1,0 +1,3 @@
+#!/bin/sh
+# OpenTube MP3 - launcher do Flatpak
+exec /app/bin/python3 /app/share/opentube-mp3/main.py "$@"

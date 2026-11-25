@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.opentubemp3.OpenTubeMP3</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>OpenTube MP3</name>
+  <summary>Downloader e conversor de áudio com temas claro e escuro</summary>
+
+  <description>
+    <p>
+      OpenTube MP3 baixa o áudio de sites compatíveis com yt-dlp e converte
+      para MP3, M4A, WAV ou OGG. Aceita playlists, mostra fila de downloads,
+      progresso e tempo restante, grava tags ID3 com capa e oferece busca
+      integrada no YouTube, tudo em português.
+    </p>
+    <p>Formatos de áudio disponíveis:</p>
+    <ul>
+      <li>MP3 (VBR, 320, 256, 192 ou 128 kbps)</li>
+      <li>M4A, WAV e OGG</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">com.opentubemp3.OpenTubeMP3.desktop</launchable>
+
+  <url type="homepage">https://github.com/</url>
+  <developer_name>OpenTube MP3 contributors</developer_name>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Network</category>
+  </categories>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="1.1.0" date="2026-11-25">
+      <description>
+        <p>Versão 1.1.0: conversão para MP3/M4A/WAV/OGG, playlists, tags ID3
+        e capa, busca integrada e temas claro e escuro.</p>
+      </description>
+    </release>
+  </releases>
+</component>

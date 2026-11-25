@@ -1,0 +1,93 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- MSI real: usado pelo EXE moderno e tambem instalavel diretamente -->
+  <Package Name="OpenTube MP3"
+           Manufacturer="OpenTube MP3 (projeto open source)"
+           UpgradeCode="{6D4B8E2F-91C7-4A5D-8F3B-2E6C9D1A7B54}"
+           ProductCode="{2A6F9C41-7D53-4E88-B1A2-9C3D5E7F4A62}"
+           Version="1.1.0.0"
+           Language="1046"
+           Codepage="65001"
+           InstallerVersion="200"
+           Compressed="yes"
+           Scope="perMachine">
+
+    <Property Id="ARPCOMMENTS" Value="Downloader de audio livre e open source" />
+    <MajorUpgrade DowngradeErrorMessage="Ja existe uma versao mais recente do OpenTube MP3 instalada." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Property Id="CREATE_DESKTOP_SHORTCUT" Value="1" />
+    <Property Id="CREATE_STARTMENU_SHORTCUT" Value="1" />
+
+    <StandardDirectory Id="ProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="OpenTube MP3" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="OpenTube MP3" />
+    </StandardDirectory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="7FAEFBF8-E052-4B6B-967C-2520BB713D64">
+        <File Id="AppExe" Source="$(var.SourceDir)\dist\OpenTube MP3.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="FfmpegExecutable" Guid="982127D8-35FB-4466-8932-60BECC59016A">
+        <File Id="FfmpegExe" Source="$(var.SourceDir)\Installer\payload\ffmpeg.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="IconFile" Guid="5A4995EA-E0C6-48C6-BBAE-E02C6ACF4B5C">
+        <File Id="AppIconFile" Source="$(var.IconPath)" KeyPath="yes" />
+      </Component>
+      <Component Id="Documentation" Guid="750A7D9E-330A-4A3A-AAEC-26CB3A07340F">
+        <File Id="ReadmeFile" Source="$(var.SourceDir)\README.md" KeyPath="yes" />
+        <File Id="LicenseFile" Source="$(var.SourceDir)\LICENSE" />
+        <File Id="NoticesFile" Source="$(var.SourceDir)\Installer\THIRD-PARTY-NOTICES.txt" />
+      </Component>
+    </DirectoryRef>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="CF09A862-CE72-4E82-B82C-78F4BD0187D3"
+                 Condition="CREATE_DESKTOP_SHORTCUT = 1">
+        <Shortcut Id="DesktopApp"
+                  Name="OpenTube MP3"
+                  Description="Downloader de audios livre"
+                  Target="[INSTALLFOLDER]OpenTube MP3.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RegistryValue Root="HKLM" Key="Software\OpenTubeMP3\Installer"
+                       Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="B2CAF2E7-2373-41D4-85D6-FF8C9D45504B"
+                 Condition="CREATE_STARTMENU_SHORTCUT = 1">
+        <Shortcut Id="StartMenuApp"
+                  Name="OpenTube MP3"
+                  Description="Downloader de audios livre"
+                  Target="[INSTALLFOLDER]OpenTube MP3.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\OpenTubeMP3\Installer"
+                       Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="MainFeature" Title="OpenTube MP3" Level="1" ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="FfmpegExecutable" />
+      <ComponentRef Id="IconFile" />
+      <ComponentRef Id="Documentation" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+  </Package>
+</Wix>

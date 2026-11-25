@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=OpenTube MP3
+GenericName=Audio Converter
+Comment=Baixa e converte audio de videos em MP3, M4A, WAV ou OGG
+Exec=/usr/bin/opentube-mp3 %U
+Icon=opentube-mp3
+Terminal=false
+Categories=AudioVideo;Audio;Network;
+StartupNotify=true

@@ -1,0 +1,29 @@
+#!/bin/sh
+# OpenTube MP3 - entry point do AppImage.
+# Usa o Python e o FFmpeg do host; yt-dlp embutido e opcional.
+set -e
+
+APPDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+MAIN="$APPDIR/usr/share/opentube-mp3/main.py"
+
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "Erro: python3 nao encontrado no PATH do sistema." >&2
+    exit 1
+fi
+if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "Erro: ffmpeg nao encontrado no PATH. Instale o ffmpeg no host." >&2
+    exit 1
+fi
+if [ ! -f "$MAIN" ]; then
+    echo "Erro: arquivo do aplicativo ausente: $MAIN" >&2
+    exit 1
+fi
+
+# Se o pacote incluir yt-dlp em usr/lib, usa essa copia antes do sistema.
+if [ -d "$APPDIR/usr/lib/yt_dlp" ] || [ -f "$APPDIR/usr/lib/yt_dlp/__init__.py" ]; then
+    PYTHONPATH="$APPDIR/usr/lib${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTHONPATH
+fi
+
+cd "$APPDIR"
+exec python3 "$MAIN" "$@"

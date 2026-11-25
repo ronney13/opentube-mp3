@@ -1,0 +1,139 @@
+{
+  "id": "com.opentubemp3.OpenTubeMP3",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "24.08",
+  "sdk": "org.freedesktop.Sdk",
+  "command": "opentube-mp3",
+
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--filesystem=xdg-music",
+    "--filesystem=xdg-download",
+    "--env=LD_LIBRARY_PATH=/app/lib",
+    "--env=TCL_LIBRARY=/app/lib/tcl8.6",
+    "--env=TK_LIBRARY=/app/lib/tk8.6",
+    "--env=PATH=/app/lib/ffmpeg/bin:/app/bin:/usr/bin:/bin"
+  ],
+
+  "add-extensions": {
+    "org.freedesktop.Platform.ffmpeg-full": {
+      "version": "24.08",
+      "directory": "lib/ffmpeg",
+      "add-ld-path": ".",
+      "no-autodownload": false,
+      "autodelete": false
+    }
+  },
+  "cleanup-commands": [
+    "mkdir -p /app/lib/ffmpeg"
+  ],
+
+  "cleanup": [
+    "/include",
+    "/lib/pkgconfig",
+    "/share/man",
+    "/share/doc"
+  ],
+
+  "modules": [
+    {
+      "name": "tcl",
+      "buildsystem": "autotools",
+      "subdir": "unix",
+      "post-install": [
+        "chmod 755 /app/lib/libtcl*.so"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://prdownloads.sourceforge.net/tcl/tcl8.6.14-src.tar.gz",
+          "sha256": "5880225babf7954c58d4fb0f5cf6279104ce1cd6aa9b71e9a6322540e1c4de66"
+        }
+      ]
+    },
+    {
+      "name": "tk",
+      "buildsystem": "autotools",
+      "subdir": "unix",
+      "config-opts": [
+        "--with-tcl=/app/lib"
+      ],
+      "post-install": [
+        "chmod 755 /app/lib/libtk*.so"
+      ],
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://prdownloads.sourceforge.net/tcl/tk8.6.14-src.tar.gz",
+          "sha256": "8ffdb720f47a6ca6107eac2dd877e30b0ef7fac14f3a84ebbd0b3612cee41a94"
+        }
+      ]
+    },
+    {
+      "name": "python",
+      "buildsystem": "autotools",
+      "config-opts": [
+        "--prefix=/app",
+        "--enable-shared",
+        "--with-ensurepip=install",
+        "--with-tcltk-includes=-I/app/include",
+        "--with-tcltk-libs=-L/app/lib"
+      ],
+      "build-options": {
+        "env": {
+          "CPPFLAGS": "-I/app/include",
+          "LDFLAGS": "-L/app/lib",
+          "LD_LIBRARY_PATH": "/app/lib"
+        }
+      },
+      "sources": [
+        {
+          "type": "archive",
+          "url": "https://www.python.org/ftp/python/3.12.8/Python-3.12.8.tar.xz",
+          "sha256": "c909157bb25ec114e5869124cc2a9c4a4d4c1e957ca4ff553f1edc692101154e"
+        }
+      ]
+    },
+    {
+      "name": "yt-dlp",
+      "buildsystem": "simple",
+      "build-commands": [
+        "/app/bin/pip3 install --no-index --find-links=\"file://${PWD}\" --prefix=${FLATPAK_DEST} yt-dlp"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "url": "https://files.pythonhosted.org/packages/7f/3d/16ea7d5638cf585991f2c5705e8083688dde633d32d0871f2404e0f4d827/yt_dlp-2026.10.26-py3-none-any.whl",
+          "sha256": "a05c5b5d8562f7e8a62f5334348b406af4930d56d3a65f8021d14af0e22339ae"
+        }
+      ]
+    },
+    {
+      "name": "opentube-mp3",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -Dm755 opentube-mp3 /app/bin/opentube-mp3",
+        "mkdir -p /app/share/opentube-mp3",
+        "install -m644 main.py app.py downloader.py cli.py icon.ico icon.png /app/share/opentube-mp3/",
+        "install -Dm644 com.opentubemp3.OpenTubeMP3.desktop /app/share/applications/com.opentubemp3.OpenTubeMP3.desktop",
+        "install -Dm644 com.opentubemp3.OpenTubeMP3.metainfo.xml /app/share/metainfo/com.opentubemp3.OpenTubeMP3.metainfo.xml",
+        "install -Dm644 com.opentubemp3.OpenTubeMP3.png /app/share/icons/hicolor/128x128/apps/com.opentubemp3.OpenTubeMP3.png"
+      ],
+      "sources": [
+        { "type": "file", "path": "opentube-mp3" },
+        { "type": "file", "path": "main.py" },
+        { "type": "file", "path": "app.py" },
+        { "type": "file", "path": "downloader.py" },
+        { "type": "file", "path": "cli.py" },
+        { "type": "file", "path": "icon.ico" },
+        { "type": "file", "path": "icon.png" },
+        { "type": "file", "path": "com.opentubemp3.OpenTubeMP3.desktop" },
+        { "type": "file", "path": "com.opentubemp3.OpenTubeMP3.metainfo.xml" },
+        { "type": "file", "path": "com.opentubemp3.OpenTubeMP3.png" }
+      ]
+    }
+  ]
+}

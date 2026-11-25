@@ -1,0 +1,18 @@
+* text=auto
+
+*.sh text eol=lf
+*.desktop text eol=lf
+*.spec text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.iss text eol=lf
+AppRun text eol=lf
+opentube-mp3 text eol=lf
+
+*.bat text eol=crlf
+*.ico binary
+*.png binary
