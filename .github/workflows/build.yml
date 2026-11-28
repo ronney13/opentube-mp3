@@ -46,6 +46,9 @@ jobs:
           if (-not (Test-Path -LiteralPath $wix)) { throw "wix.exe nao encontrado em $tools" }
           [System.IO.File]::AppendAllText($env:GITHUB_PATH, "$tools`n")
           & $wix --version
+          # A extensao UI nao vem no pacote basico do WiX 5.
+          & $wix extension add --global WixToolset.UI.wixext
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar a extensao WixToolset.UI.wixext.' }
       - name: MSI + EXE moderno
         shell: pwsh
         run: ./Windows/ModernInstaller/build.ps1
@@ -163,7 +166,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y python3 python3-tk ffmpeg fuse libfuse2
+      - run: sudo apt-get update && sudo apt-get install -y python3 python3-tk ffmpeg fuse libfuse2 file desktop-file-utils
       - run: bash Linux/appimage/build_appimage.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -177,7 +180,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
-      - run: flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+      - run: flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
       - run: bash Linux/flatpak/build_flatpak.sh
       - uses: actions/upload-artifact@v4
         with:
