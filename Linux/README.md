@@ -36,6 +36,10 @@ flatpak run com.opentubemp3.OpenTubeMP3
 Dependências do `.deb`: `python3`, `python3-tk`, `ffmpeg` e `yt-dlp` (todas em
 `Depends`, porque o aplicativo importa `yt-dlp` na inicialização).
 
+Para gerar tudo de uma vez em Linux: `sh Linux/build_all.sh`.
+No Windows sem Linux instalado, `Linux\instalar_wsl.bat` instala o WSL+Ubuntu
+(requer administrador e reinício).
+
 ## Fedora
 
 ```sh
