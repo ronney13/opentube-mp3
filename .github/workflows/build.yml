@@ -76,7 +76,7 @@ jobs:
             $roots = @(
               [Environment]::GetEnvironmentVariable('ProgramFiles(x86)'),
               [Environment]::GetEnvironmentVariable('ProgramFiles'),
-              Join-Path $env:LOCALAPPDATA 'Programs'
+              (Join-Path $env:LOCALAPPDATA 'Programs')
             )
             $versions = @('Inno Setup 7', 'Inno Setup 6')
             foreach ($base in $roots) {
