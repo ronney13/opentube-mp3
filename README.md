@@ -56,6 +56,10 @@ Validações realizadas: assistente Inno Setup, MSI (instalação administrativa
 > para iOS seria necessário reescrever a interface em SwiftUI e ter conta Apple
 > Developer.
 
+> **Assinatura digital:** os binários Windows podem ser assinados com certificado
+> OV/EV. Veja `Windows/SIGNING.md`; o GitHub Actions assina automaticamente quando
+> os secrets `SIGNING_CERT_PFX` e `SIGNING_CERT_PASSWORD` estão configurados.
+
 ### Como gerar cada instalador
 
 No Windows (tudo o que é possível gerar aqui):

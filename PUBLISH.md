@@ -51,6 +51,14 @@ Se o repositório remoto já tiver um README, use antes do push:
 git pull origin main --allow-unrelated-histories
 ```
 
+## 3.1 Secrets de assinatura (opcional, recomendado)
+
+Para que o GitHub Actions assine os EXE/MSI com seu certificado Code Signing,
+adicione os secrets `SIGNING_CERT_PFX` (o `.pfx` em base64) e
+`SIGNING_CERT_PASSWORD` em *Settings → Secrets and variables → Actions*.
+O passo a passo está em `Windows/SIGNING.md`. Sem os secrets, os artefatos são
+publicados sem assinatura e o SmartScreen pode avisar.
+
 ## 4. Publicar os instaladores (escolha UMA opção)
 
 > **Importante:** não faça as duas coisas para a mesma versão. O workflow

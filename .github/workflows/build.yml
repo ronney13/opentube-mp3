@@ -13,6 +13,10 @@ jobs:
   windows:
     name: Windows (MSI + EXE moderno)
     runs-on: windows-latest
+    # Secrets de assinatura de codigo (opcionais). Sem eles o job continua normalmente.
+    env:
+      SIGNING_CERT_PFX: ${{ secrets.SIGNING_CERT_PFX }}
+      SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -84,6 +88,25 @@ jobs:
           Write-Host "Usando $iscc"
           & $iscc 'Installer\setup.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o instalador Inno Setup.' }
+      - name: Preparar certificado de assinatura
+        if: env.SIGNING_CERT_PFX != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # O secret e o conteudo do .pfx em base64; nunca e impresso nos logs.
+          $base64 = $env:SIGNING_CERT_PFX -replace '\s', ''
+          $bytes = [Convert]::FromBase64String($base64)
+          $path = Join-Path $env:RUNNER_TEMP 'opentube-signing.pfx'
+          [IO.File]::WriteAllBytes($path, $bytes)
+          [IO.File]::AppendAllText($env:GITHUB_ENV, "SIGNING_CERT_PATH=$path`n")
+      - name: Assinar EXE e MSI
+        if: env.SIGNING_CERT_PFX != ''
+        shell: pwsh
+        run: ./Windows/sign.ps1
+      - name: Remover certificado temporario
+        if: always() && env.SIGNING_CERT_PFX != ''
+        shell: pwsh
+        run: Remove-Item -Force $env:SIGNING_CERT_PATH -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@v4
         with:
           name: windows
