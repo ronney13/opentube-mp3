@@ -72,8 +72,11 @@ $refs = @(
   "$netfx\System.Xml.dll", "$netfx\System.Xaml.dll",
   "$netfx\System.Windows.Forms.dll", "$netfx\System.Drawing.dll",
   "$wpf\PresentationCore.dll", "$wpf\PresentationFramework.dll", "$wpf\WindowsBase.dll"
-) | ForEach-Object { "/reference:`"$_`"" }
+) | ForEach-Object { "/reference:$_" }
 
+# No PowerShell 7 nao coloque aspas literais dentro dos argumentos nativos:
+# elas chegam ao csc como parte do caminho (erro CS0006). O PowerShell ja
+# escapa corretamente os argumentos que contem espacos.
 $csc = Join-Path $netfx 'csc.exe'
 & $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 `
   "/win32manifest:$manifest" `

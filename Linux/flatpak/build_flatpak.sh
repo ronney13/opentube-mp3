@@ -33,13 +33,18 @@ flatpak install --user -y flathub \
 echo "==> 3/5 Atualizando icone, licenca e codigo-fonte"
 python3 prepare_assets.py
 
-echo "==> 4/5 Compilando e instalando"
-flatpak-builder --user --install --force-clean "$HERE/build-dir" "$APP_ID.json"
+echo "==> 4/6 Compilando (repo local, branch stable)"
+REPO="$HERE/repo"
+rm -rf "$REPO"
+flatpak-builder --user --force-clean --repo="$REPO" \
+    --default-branch=stable "$HERE/build-dir" "$APP_ID.json"
 
-echo "==> 5/5 Gerando o bundle .flatpak"
+echo "==> 5/6 Instalando no usuario (opcional)"
+flatpak install --user -y "$REPO" "$APP_ID"
+
+echo "==> 6/6 Gerando o bundle .flatpak"
 mkdir -p "$OUT"
-flatpak build-bundle "$HOME/.local/share/flatpak/repo" \
-    "$OUT/$APP_ID.flatpak" "$APP_ID" stable
+flatpak build-bundle "$REPO" "$OUT/$APP_ID.flatpak" "$APP_ID" stable
 
 echo ""
 echo "Concluido:"
