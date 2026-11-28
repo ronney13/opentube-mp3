@@ -47,8 +47,9 @@ jobs:
           [System.IO.File]::AppendAllText($env:GITHUB_PATH, "$tools`n")
           & $wix --version
           # A extensao UI nao vem no pacote basico do WiX 5.
-          & $wix extension add --global WixToolset.UI.wixext
-          if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar a extensao WixToolset.UI.wixext.' }
+          # Fixe a versao: sem isso o WiX tenta instalar a extensao 7.x, incompativel com WiX 5.
+          & $wix extension add --global WixToolset.UI.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar a extensao WixToolset.UI.wixext 5.0.2.' }
       - name: MSI + EXE moderno
         shell: pwsh
         run: ./Windows/ModernInstaller/build.ps1
