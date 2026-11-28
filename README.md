@@ -4,6 +4,8 @@ Um conversor de vídeo → áudio **100% gratuito e open source**, criado como a
 
 > **Sobre "pegar o código"**: o 4K YouTube to MP3 é um programa **proprietário** (código fechado), então não existe código-fonte público para ser copiado. Este projeto foi **escrito do zero** por mim e usa apenas bibliotecas livres. Nada foi copiado do programa original.
 
+Histórico de mudanças: `CHANGELOG.md`.
+
 ## O que ele faz
 
 - Cola um ou vários links (um por linha) e baixa o **áudio**.

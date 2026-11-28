@@ -48,6 +48,24 @@ secrets, o job continua normalmente e publica binários não assinados.
 > no repositório de certificados do usuário e configure o secret
 > `SIGNING_CERT_SHA1` com o thumbprint — o script aceita esse modo.
 
+## Teste local sem certificado público
+
+Para validar o fluxo nesta máquina, use `Windows/sign_local_test.ps1`: ele cria um
+certificado autoassinado, confia nele somente no usuário atual, assina os
+instaladores e mostra o status. **Isso não elimina o SmartScreen para outras
+pessoas** — serve apenas para teste.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Windows\sign_local_test.ps1
+```
+
+Para desfazer (remove o certificado dos repositórios `My`, `Root` e
+`TrustedPublisher` do usuário atual):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Windows\sign_local_test.ps1 -Remover
+```
+
 ## Assinar localmente
 
 Se `signtool.exe` não estiver no PATH, instale o Windows SDK
