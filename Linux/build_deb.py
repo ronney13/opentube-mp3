@@ -28,8 +28,7 @@ Version: {version}
 Section: sound
 Priority: optional
 Architecture: {arch}
-Depends: python3 (>= 3.8), python3-tk, ffmpeg
-Recommends: yt-dlp
+Depends: python3 (>= 3.8), python3-tk, ffmpeg, yt-dlp
 Installed-Size: {size}
 Maintainer: OpenTube MP3 <opentube-mp3@example.com>
 Description: Downloader e conversor de audio com temas claro e escuro
@@ -155,8 +154,10 @@ def tar_member(tar, path, arcname, mode):
         tar.addfile(info, handle)
 
 
-def ar_member(name, data, mode=0o644):
+def ar_member(name, data, mode=0o100644):
     # O formato Debian usa "/" no fim dos nomes curtos, como o GNU ar.
+    # O campo de modo e octal e inclui o bit de tipo de arquivo regular
+    # (100644), como o GNU ar/dpkg-deb geram.
     header = (
         (name + "/").ljust(16) +
         "0".ljust(12) +          # mtime
@@ -267,8 +268,8 @@ def verify(path):
         assert "Package: opentube-mp3" in control
         assert "Version: 1.1.0" in control
         assert "Architecture: all" in control
-        assert "Depends: python3 (>= 3.8), python3-tk, ffmpeg" in control
-        assert "Recommends: yt-dlp" in control
+        assert "Depends: python3 (>= 3.8), python3-tk, ffmpeg, yt-dlp" in control
+        assert tar.getmember("postinst").mode == 0o755
 
     with tarfile.open(fileobj=io.BytesIO(members["data.tar.xz"]), mode="r:xz") as tar:
         names = tar.getnames()
@@ -280,15 +281,31 @@ def verify(path):
             "usr/share/opentube-mp3/cli.py",
             "usr/share/opentube-mp3/icon.ico",
             "usr/share/opentube-mp3/icon.png",
+            "usr/share/opentube-mp3/requirements.txt",
             "usr/share/applications/opentube-mp3.desktop",
             "usr/share/pixmaps/opentube-mp3.png",
             "usr/share/icons/hicolor/64x64/apps/opentube-mp3.png",
             "usr/share/doc/opentube-mp3/copyright",
         ):
             assert expected in names, "falta %s" % expected
+        for name in names:
+            member = tar.getmember(name)
+            assert not name.startswith("/") and ".." not in name.split("/"), name
+            assert member.isfile(), "entrada nao regular no data.tar: %s" % name
         assert tar.getmember("usr/bin/opentube-mp3").mode == 0o755
         assert tar.getmember("usr/share/opentube-mp3/main.py").mode == 0o644
-    print("Verificacao OK: ar + control.tar.xz + data.tar.xz")
+
+        # md5sums deve cobrir exatamente os arquivos do data.tar.xz.
+        with tarfile.open(fileobj=io.BytesIO(members["control.tar.xz"]),
+                          mode="r:xz") as control_tar:
+            md5sums = control_tar.extractfile("md5sums").read().decode("utf-8")
+        linhas = [linha.split("  ", 1) for linha in md5sums.splitlines()]
+        assert len(linhas) == len(names), (len(linhas), len(names))
+        assert {nome for _, nome in linhas} == set(names)
+        for digest, nome in linhas:
+            assert len(digest) == 32, digest
+            assert hashlib.md5(tar.extractfile(nome).read()).hexdigest() == digest, nome
+    print("Verificacao OK: ar + control.tar.xz + data.tar.xz + md5sums")
     print("Membros:", ", ".join(sorted(members)))
 
 

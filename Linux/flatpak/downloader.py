@@ -63,7 +63,7 @@ def _pastas_do_programa() -> list[Path]:
 
 
 def verificar_ffmpeg() -> tuple[bool, str]:
-    """Retorna (encontrado, caminho). Procura junto do programa, no PATH e em pastas comuns."""
+    """Retorna (encontrado, caminho). Procura junto do programa e no PATH em todas as plataformas."""
     for pasta in _pastas_do_programa():
         for nome in ("ffmpeg.exe", "ffmpeg"):
             candidato = pasta / nome
@@ -74,18 +74,22 @@ def verificar_ffmpeg() -> tuple[bool, str]:
     if exe:
         return True, exe
 
-    raizes = [
-        Path(os.getenv("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages",
-        Path(os.getenv("ProgramFiles", "")) / "ffmpeg" / "bin",
-        Path(os.getenv("USERPROFILE", "")) / "ffmpeg" / "bin",
-    ]
-    for raiz in raizes:
-        if raiz.exists():
-            try:
-                for candidato in raiz.glob("**/ffmpeg.exe"):
-                    return True, str(candidato)
-            except (OSError, PermissionError):
-                continue
+    # Pastas de instalacao tipicas do Windows. Fora dele essas variaveis nao
+    # existem e os caminhos virariam relativos ao diretorio atual.
+    if os.name == "nt":
+        raizes = [
+            Path(os.getenv("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages",
+            Path(os.getenv("ProgramFiles", "")) / "ffmpeg" / "bin",
+            Path(os.getenv("USERPROFILE", "")) / "ffmpeg" / "bin",
+        ]
+        for raiz in raizes:
+            if raiz.is_dir():
+                try:
+                    for candidato in raiz.glob("**/ffmpeg.exe"):
+                        if candidato.is_file():
+                            return True, str(candidato)
+                except (OSError, PermissionError):
+                    continue
     return False, ""
 
 
@@ -94,6 +98,8 @@ def detectar_js_runtimes() -> dict:
 
     O yt-dlp usa isso para desafios anti-bot. Deno, Node e Bun sao suportados;
     se nenhum estiver instalado, mantemos o padrao (deno) por compatibilidade.
+    Isso nao gera erro: o proprio yt-dlp usa {"deno": {}} como valor padrao e,
+    quando o executavel nao existe, apenas avisa e segue sem esse runtime.
     """
     disponiveis = {
         nome: {} for nome in ("deno", "node", "bun") if shutil.which(nome)
@@ -300,12 +306,15 @@ class GerenciadorDownload:
             "js_runtimes": detectar_js_runtimes(),
             "noplaylist": False,
             "lazy_playlist": True,
-            "windowsfilenames": True,
             "socket_timeout": 30,
             "retries": 3,
             "fragment_retries": 3,
             "overwrites": opcoes.sobrescrever,
         }
+        if os.name == "nt":
+            # Sanitiza nomes invalidos no Windows; no Linux isso so limitaria
+            # os nomes de arquivo sem necessidade.
+            ydl_opts["windowsfilenames"] = True
         # Se nao foi escolhido explicitamente, usa o ffmpeg encontrado ao lado
         # do executavel (instalador) ou o do PATH.
         local_ffmpeg = opcoes.ffmpeg

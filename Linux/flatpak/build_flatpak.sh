@@ -3,7 +3,7 @@
 # Rode em um Linux com flatpak e flatpak-builder instalados:
 #   sudo apt install flatpak flatpak-builder   (Ubuntu/Debian)
 #   sudo dnf install flatpak flatpak-builder   (Fedora)
-set -e
+set -eu
 
 cd "$(dirname "$0")"
 HERE=$(pwd)
@@ -12,16 +12,25 @@ OUT="$ROOT/Installer/output"
 APP_ID="com.opentubemp3.OpenTubeMP3"
 RUNTIME_VERSION="24.08"
 
-echo "==> 1/5 Configurando o Flathub"
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+for comando in flatpak flatpak-builder python3; do
+    if ! command -v "$comando" >/dev/null 2>&1; then
+        echo "Erro: '$comando' nao encontrado no PATH." >&2
+        exit 1
+    fi
+done
+
+echo "==> 1/5 Configurando o Flathub (usuario, sem sudo)"
+# Tudo e --user: o build, as dependencias e o repo usado no build-bundle.
+flatpak remote-add --user --if-not-exists flathub \
+    https://flathub.org/repo/flathub.flatpakrepo
 
 echo "==> 2/5 Instalando runtime, SDK e extensao de codecs"
-flatpak install -y flathub \
+flatpak install --user -y flathub \
     "org.freedesktop.Platform//$RUNTIME_VERSION" \
     "org.freedesktop.Sdk//$RUNTIME_VERSION" \
     "org.freedesktop.Platform.ffmpeg-full//$RUNTIME_VERSION"
 
-echo "==> 3/5 Atualizando icone e codigo-fonte"
+echo "==> 3/5 Atualizando icone, licenca e codigo-fonte"
 python3 prepare_assets.py
 
 echo "==> 4/5 Compilando e instalando"
@@ -29,7 +38,8 @@ flatpak-builder --user --install --force-clean "$HERE/build-dir" "$APP_ID.json"
 
 echo "==> 5/5 Gerando o bundle .flatpak"
 mkdir -p "$OUT"
-flatpak build-bundle "$HOME/.local/share/flatpak/repo" "$OUT/$APP_ID.flatpak" "$APP_ID" stable
+flatpak build-bundle "$HOME/.local/share/flatpak/repo" \
+    "$OUT/$APP_ID.flatpak" "$APP_ID" stable
 
 echo ""
 echo "Concluido:"

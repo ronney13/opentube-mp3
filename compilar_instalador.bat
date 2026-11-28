@@ -2,29 +2,47 @@
 setlocal
 cd /d "%~dp0"
 
-set "ISCC=C:\Users\ronne\AppData\Local\Programs\Inno Setup 7\ISCC.exe"
-if not exist "%ISCC%" (
-    where ISCC >nul 2>&1
-    if not errorlevel 1 (
-        for /f "delims=" %%i in ('where ISCC') do set "ISCC=%%i"
-    ) else (
-        echo Inno Setup 7 nao encontrado.
-        echo Instale com:  winget install JRSoftware.InnoSetup.7
-        pause
-        exit /b 1
-    )
+rem Pause somente quando executado por duplo clique (console interativo).
+set "PAUSE_AT_END=1"
+echo %CMDCMDLINE% | findstr /i /c:"/c" >nul && set "PAUSE_AT_END=0"
+if /i "%~1"=="--no-pause" set "PAUSE_AT_END=0"
+
+rem Localiza o ISCC no PATH ou nas instalacoes padrao (v7 e v6, 32/64 bits).
+set "ISCC="
+for /f "delims=" %%i in ('where ISCC 2^>nul') do if not defined ISCC set "ISCC=%%i"
+for %%P in (
+  "%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe"
+  "%ProgramFiles(x86)%\Inno Setup 7\ISCC.exe"
+  "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+  "%ProgramFiles%\Inno Setup 7\ISCC.exe"
+  "%ProgramFiles%\Inno Setup 6\ISCC.exe"
+) do if not defined ISCC if exist "%%~P" set "ISCC=%%~P"
+
+if not defined ISCC (
+  echo Inno Setup nao encontrado.
+  echo Instale com: winget install JRSoftware.InnoSetup.7
+  goto :falha
 )
 
-if not exist "..\dist\OpenTube MP3.exe" (
-    echo Execute build.bat primeiro para gerar o executavel do programa.
-    pause
-    exit /b 1
+if not exist "dist\OpenTube MP3.exe" (
+  echo Execute build.bat primeiro para gerar o executavel do programa.
+  goto :falha
 )
 
-pushd "%~dp0Installer"
+echo Compilando com: %ISCC%
+pushd "%~dp0Installer" || goto :falha
 "%ISCC%" "setup.iss"
+set "RC=%errorlevel%"
 popd
+if not "%RC%"=="0" goto :falha
 
 echo.
 echo Instalador gerado em: Installer\output
-pause
+if "%PAUSE_AT_END%"=="1" pause
+exit /b 0
+
+:falha
+echo.
+echo [ERRO] Nao foi possivel gerar o instalador Inno Setup.
+if "%PAUSE_AT_END%"=="1" pause
+exit /b 1

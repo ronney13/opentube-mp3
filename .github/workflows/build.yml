@@ -30,25 +30,73 @@ jobs:
       - name: WiX 5
         shell: pwsh
         run: |
-          dotnet tool install --global wix --version 5.*
-          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $ErrorActionPreference = 'Stop'
+          $tools = Join-Path $env:USERPROFILE '.dotnet\tools'
+          $wix = Join-Path $tools 'wix.exe'
+          if (Test-Path -LiteralPath $wix) {
+            dotnet tool update --global wix --version '5.*'
+          } else {
+            dotnet tool install --global wix --version '5.*'
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar/atualizar o WiX 5.' }
+          if (-not (Test-Path -LiteralPath $wix)) { throw "wix.exe nao encontrado em $tools" }
+          [System.IO.File]::AppendAllText($env:GITHUB_PATH, "$tools`n")
+          & $wix --version
       - name: MSI + EXE moderno
         shell: pwsh
         run: ./Windows/ModernInstaller/build.ps1
       - name: Instalador Inno Setup
         shell: pwsh
-        run: |
-          choco install inno-setup --no-progress -y
-          & "C:\Program Files (x86)\Inno Setup 7\ISCC.exe" "Installer\setup.iss"
+        # Opcional: se falhar, os artefatos obrigatorios (MSI/EXE moderno) continuam validos.
         continue-on-error: true
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Em pwsh 7.4+, um comando nativo com exit code != 0 pode lancar excecao;
+          # queremos continuar e procurar o ISCC instalado mesmo se choco/where falhar.
+          if (Test-Path variable:PSNativeCommandUseErrorActionPreference) {
+            $PSNativeCommandUseErrorActionPreference = $false
+          }
+          choco install inno-setup --no-progress -y
+          if ($LASTEXITCODE -ne 0) { Write-Warning 'choco install falhou; procurando um ISCC.exe ja instalado.' }
+
+          # 1) PATH/shim do Chocolatey; 2) instalacoes padrao v6/v7 em ambos os Program Files.
+          $iscc = $null
+          $found = & where.exe ISCC 2>$null
+          if ($LASTEXITCODE -eq 0 -and $found) { $iscc = ($found | Select-Object -First 1).Trim() }
+
+          if (-not $iscc) {
+            $roots = @(
+              [Environment]::GetEnvironmentVariable('ProgramFiles(x86)'),
+              [Environment]::GetEnvironmentVariable('ProgramFiles'),
+              Join-Path $env:LOCALAPPDATA 'Programs'
+            )
+            $versions = @('Inno Setup 7', 'Inno Setup 6')
+            foreach ($base in $roots) {
+              if (-not $base) { continue }
+              foreach ($version in $versions) {
+                $candidate = Join-Path (Join-Path $base $version) 'ISCC.exe'
+                if (Test-Path -LiteralPath $candidate) { $iscc = $candidate; break }
+              }
+              if ($iscc) { break }
+            }
+          }
+          if (-not $iscc) { throw 'ISCC.exe nao encontrado.' }
+          Write-Host "Usando $iscc"
+          & $iscc 'Installer\setup.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o instalador Inno Setup.' }
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
             Installer/output/*.msi
             Installer/output/*Moderno.exe
-            Installer/output/*Setup-v*.exe
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-inno
+          path: Installer/output/*Setup-v*.exe
+          # O EXE Inno Setup e opcional: nao pode falhar o job por causa do continue-on-error acima.
+          if-no-files-found: warn
 
   deb:
     name: Ubuntu/Debian (.deb)

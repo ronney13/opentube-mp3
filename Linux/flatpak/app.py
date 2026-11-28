@@ -32,8 +32,20 @@ from downloader import (
 )
 
 APP_NOME = "OpenTube MP3"
-VERSAO = "1.0.0"
-ARQUIVO_CONFIG = Path(os.getenv("APPDATA", str(Path.home()))) / "OpenTubeMP3" / "settings.json"
+VERSAO = "1.1.0"
+
+
+def _pasta_config() -> Path:
+    """%APPDATA% no Windows e XDG_CONFIG_HOME (~/.config) nas demais plataformas."""
+    if os.name == "nt":
+        base = os.getenv("APPDATA") or (Path.home() / "AppData" / "Roaming")
+    else:
+        base = os.getenv("XDG_CONFIG_HOME") or (Path.home() / ".config")
+    return Path(base) / "OpenTubeMP3"
+
+
+ARQUIVO_CONFIG = _pasta_config() / "settings.json"
+CONFIG_LEGADO = Path.home() / "OpenTubeMP3" / "settings.json"
 
 FORMATOS = ["MP3", "M4A", "WAV", "OGG"]
 QUALIDADES = [
@@ -103,11 +115,12 @@ class App(tk.Tk):
 
         self.eventos: queue.Queue = queue.Queue()
         self.gerenciador = GerenciadorDownload(self.eventos)
-        self.config = self._carregar_config()
+        # Nao usar "config": o nome ja e um metodo de tk.Tk.
+        self.preferencias = self._carregar_config()
 
         self.tema = "claro"
         self._construir_ui()
-        self._aplicar_tema(self.config.get("tema", "claro"))
+        self._aplicar_tema(self.preferencias.get("tema", "claro"))
         self._definir_icone()
         self._aplicar_config()
         self._checar_ambiente()
@@ -138,10 +151,17 @@ class App(tk.Tk):
 
     @staticmethod
     def _carregar_config() -> dict:
-        try:
-            return json.loads(ARQUIVO_CONFIG.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
+        # O caminho legado e lido para nao perder preferencias de versoes
+        # anteriores em Linux/macOS, onde as configuracoes ficavam em ~/.
+        caminhos = (ARQUIVO_CONFIG, CONFIG_LEGADO)
+        for caminho in dict.fromkeys(caminhos):
+            try:
+                dados = json.loads(caminho.read_text(encoding="utf-8"))
+                if isinstance(dados, dict):
+                    return dados
+            except (OSError, ValueError):
+                continue
+        return {}
 
     def _salvar_config(self) -> None:
         dados = {
@@ -158,18 +178,18 @@ class App(tk.Tk):
             pass  # configuracao e opcional
 
     def _aplicar_config(self) -> None:
-        pasta = self.config.get("pasta") or str(Path.home() / "Music")
+        pasta = self.preferencias.get("pasta") or str(Path.home() / "Music")
         self.var_pasta.set(pasta)
 
-        formato = str(self.config.get("formato", "MP3")).upper()
+        formato = str(self.preferencias.get("formato", "MP3")).upper()
         self.cmb_formato.current(FORMATOS.index(formato) if formato in FORMATOS else 0)
 
-        indice = self.config.get("qualidade", 0)
+        indice = self.preferencias.get("qualidade", 0)
         if not isinstance(indice, int) or not 0 <= indice < len(QUALIDADES):
             indice = 0
         self.cmb_qualidade.current(indice)
 
-        self.var_tags.set(bool(self.config.get("tags", True)))
+        self.var_tags.set(bool(self.preferencias.get("tags", True)))
 
     # ------------------------------------------------------------------ temas
 
@@ -181,11 +201,16 @@ class App(tk.Tk):
         t = TEMAS[nome]
 
         # "clam" e o unico tema ttk que permite recolorir todos os widgets.
-        estilo = ttk.Style(self)
-        try:
-            estilo.theme_use("clam")
-        except tk.TclError:
-            pass
+        # Reaproveita o estilo e so troca o tema quando necessario: trocar
+        # themes repetidamente refaz a configuracao de todos os widgets ttk.
+        estilo = getattr(self, "_estilo", None)
+        if estilo is None:
+            estilo = self._estilo = ttk.Style(self)
+        if estilo.theme_use() != "clam":
+            try:
+                estilo.theme_use("clam")
+            except tk.TclError:
+                pass
 
         estilo.configure("TFrame", background=t["fundo"])
         estilo.configure("TLabel", background=t["fundo"], foreground=t["texto"])
@@ -626,9 +651,18 @@ class App(tk.Tk):
         if encontrado:
             self._log(f"FFmpeg encontrado: {caminho}")
         else:
+            if sys.platform == "win32":
+                instrucao = "Instale com:  winget install Gyan.FFmpeg"
+            elif sys.platform == "darwin":
+                instrucao = "Instale com:  brew install ffmpeg"
+            else:
+                instrucao = (
+                    "Instale com o gerenciador de pacotes da sua distribuicao "
+                    "(ex.: sudo apt install ffmpeg)"
+                )
             texto = (
                 "O FFmpeg nao foi encontrado no PATH.\n\n"
-                "Instale com:  winget install Gyan.FFmpeg\n"
+                f"{instrucao}\n"
                 "Depois reinicie o OpenTube MP3."
             )
             self._log("[AVISO] FFmpeg nao encontrado.", "aviso")
@@ -753,10 +787,17 @@ class App(tk.Tk):
         """Esvazia a fila na thread da interface (Tkinter exige isso)."""
         try:
             while True:
-                self._tratar_evento(self.eventos.get_nowait())
-        except queue.Empty:
-            pass
-        self.after(100, self._processar_eventos)
+                try:
+                    self._tratar_evento(self.eventos.get_nowait())
+                except queue.Empty:
+                    break
+                except Exception as exc:  # noqa: BLE001 - um evento ruim nao mata a fila
+                    print(f"Erro ao processar evento: {exc!r}", file=sys.stderr)
+        finally:
+            try:
+                self.after(100, self._processar_eventos)
+            except tk.TclError:
+                pass  # janela ja fechada
 
     def _tratar_evento(self, evento: tuple) -> None:
         tipo = evento[0]

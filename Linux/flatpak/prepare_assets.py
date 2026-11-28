@@ -18,7 +18,7 @@ print("Icone gerado:", DESTINO, "(%d bytes)" % DESTINO.stat().st_size)
 
 # Copia o codigo-fonte para dentro da pasta do Flatpak (o manifesto so le
 # arquivos locais; assim o projeto Flatpak fica independente do resto).
-for name in ("main.py", "app.py", "downloader.py", "cli.py", "icon.ico"):
+for name in ("main.py", "app.py", "downloader.py", "cli.py", "icon.ico", "LICENSE"):
     source = ROOT / name
     (HERE / name).write_bytes(source.read_bytes())
 print("Codigo-fonte copiado para", HERE)

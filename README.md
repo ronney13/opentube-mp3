@@ -11,7 +11,7 @@ Um conversor de vídeo → áudio **100% gratuito e open source**, criado como a
 - Aceita **playlists** (baixa todos os itens da lista).
 - Mostra fila de downloads, progresso, velocidade e tempo restante.
 - Botão **Cancelar** para interromper.
-- Lembrança automática das configurações (pasta, formato, qualidade e tema).
+- Lembrança automática das configurações (pasta, formato, qualidade e tema): `%APPDATA%\OpenTubeMP3\settings.json` no Windows e `~/.config/OpenTubeMP3/settings.json` no Linux.
 - **Modo claro/escuro**: botão no canto superior direito do cabeçalho (☾ / ☀). A escolha fica salva e é aplicada ao abrir o programa de novo; no Windows a barra de título acompanha o tema.
 - **Busca integrada no YouTube**: digite o termo, clique em *Buscar* e dê duplo clique no resultado para adicioná-lo aos links.
 - **Tags ID3 e capa**: gravam título, artista, ano e a miniatura do vídeo dentro do MP3 (opcional, via caixa "Salvar tags ID3 e capa do vídeo").
@@ -27,7 +27,7 @@ Um conversor de vídeo → áudio **100% gratuito e open source**, criado como a
 | Tkinter | interface gráfica | incluído no Python (PSF License) |
 | Código deste projeto | interface + regras | MIT (ver `LICENSE`) |
 
-## Instalação (recomendado)
+## Instalação no Windows (recomendada)
 
 1. Execute **`Installer\output\OpenTubeMP3-Setup-v1.1.0.exe`** (≈ 81 MB).
 2. O assistente moderno (português ou inglês) instala tudo em `C:\Program Files\OpenTube MP3`.
@@ -37,7 +37,7 @@ Um conversor de vídeo → áudio **100% gratuito e open source**, criado como a
 
 Para desinstalar: *Configurações → Aplicativos → OpenTube MP3* ou execute `unins000.exe` na pasta de instalação.
 
-O instalador foi testado de ponta a ponta: instalação silenciosa, criação dos atalhos e download/conversão de MP3 usando o FFmpeg embutido.
+Validações realizadas: assistente Inno Setup, MSI (instalação administrativa com `msiexec /a`) e EXE moderno gerados com sucesso; atalhos, FFmpeg embutido e desinstalador registrados no pacote. O download/conversão depende de rede e do site de origem.
 
 ## Instaladores disponíveis (Windows + Linux)
 
@@ -93,25 +93,42 @@ Instruções para criar o repositório e dar push: `PUBLISH.md`.
 
 ## Como usar a partir do código-fonte
 
-1. Tenha o **Python 3.11 ou mais recente** instalado. Se ainda não tiver:
-   ```
+1. Tenha o **Python 3.11 ou mais recente** instalado:
+
+   ```bat
    winget install Python.Python.3.12
    ```
+
+   No Linux (Ubuntu/Debian): `sudo apt install python3 python3-venv python3-tk ffmpeg`
+
 2. Tenha o **FFmpeg** instalado (necessário para converter para MP3):
-   ```
+
+   ```bat
    winget install Gyan.FFmpeg
    ```
+
    > Feche e reabra o terminal após instalar, para o PATH ser atualizado.
-3. Dê **duplo clique em `run.bat`**.
-   - Na primeira execução ele cria a pasta `.venv` e instala o `yt-dlp` automaticamente (precisa de internet).
+
+3. No Windows, dê **duplo clique em `run.bat`**. No Linux:
+
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   .venv/bin/python main.py
+   ```
+
+   - Na primeira execução no Windows, `run.bat` cria a `.venv` e instala o `yt-dlp` automaticamente (precisa de internet).
    - Nas próximas vezes, abre direto.
+
 4. Cole o link, escolha pasta/formato/qualidade e clique em **Baixar áudio**.
 
 ### Gerando um `.exe`
 
-Dê duplo clique em `build.bat`. Ele usa PyInstaller e gera `dist\OpenTube MP3.exe`
-(essa pasta já vem com o executável gerado nesta entrega).
-O FFmpeg continua precisando estar instalado no computador (ele não é embutido no executável).
+Dê duplo clique em `build.bat`. Ele usa PyInstaller e gera `dist\OpenTube MP3.exe`.
+A pasta `dist/` não é versionada no Git — ela existe apenas depois da compilação
+(ou na cópia local usada para gerar os instaladores).
+O FFmpeg continua precisando estar instalado no computador para rodar o `.exe` solto;
+os instaladores já incluem o FFmpeg.
 
 Para gerar o **instalador completo**, dê duplo clique em `compilar_tudo.bat`
 (todos os formatos) ou `compilar_instalador.bat` (apenas o EXE do Inno Setup).
@@ -152,9 +169,10 @@ OpenTubeMP3/
 │   └── output/                # instaladores gerados (não versionados)
 ├── Linux/
 │   ├── build_deb.py           # gera o .deb (funciona no Windows)
+│   ├── README.md              # resumo dos formatos Linux
 │   ├── rpm/
 │   │   ├── build_rpm_source.py # gera o .tar.gz para o rpmbuild
-│   │   ├── opentube-mp3.spec
+│   │   └── opentube-mp3.spec
 │   ├── appimage/              # AppDir + build_appimage.sh
 │   └── flatpak/               # manifesto + build_flatpak.sh
 ├── .github/workflows/build.yml # CI + releases automáticos
@@ -179,7 +197,8 @@ aponta para o Python da pasta `.venv`.
 | "Sign in to confirm you're not a bot" | Atualize a engine: `.venv\Scripts\python.exe -m pip install -U yt-dlp`. Para máxima compatibilidade, instale também Node.js ou Deno. |
 | "Link não suportado" | Confira se a URL está completa (começa com `https://`). |
 | Download muito lento / falha | O site pode estar limitando o acesso. Aguarde e tente de novo. |
-| Arquivo com nome estranho | O yt-dlp sanitiza caracteres inválidos do Windows automaticamente. |
+| Arquivo com nome estranho | No Windows, o yt-dlp sanitiza caracteres inválidos automaticamente; no Linux, nomes com `/` ou caracteres de controle são ajustados. |
+| O Windows avisa "publicador desconhecido" / SmartScreen | Os binários não são assinados digitalmente. Verifique a procedência (este repositório) e use o instalador; com o tempo o repositório ganha reputação. |
 | Quero atualizar a engine | `.venv\Scripts\python.exe -m pip install -U "yt-dlp[default]"` |
 | O `.exe` diz "política de Controle de Aplicativo bloqueou este arquivo" | O Windows/antivírus da máquina está bloqueando executáveis novos. Nesse caso, use o `run.bat` (funciona normalmente) ou libere o arquivo nas políticas do sistema. |
 

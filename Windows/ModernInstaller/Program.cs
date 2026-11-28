@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,7 +25,11 @@ namespace OpenTubeMP3.Setup
 
     internal class InstallerWindow : Window
     {
+        // ProductCode atual do MSI. O UpgradeCode e estavel: a deteccao/desinstalacao
+        // consulta primeiro os produtos registrados com ele, para continuar funcionando
+        // mesmo quando o ProductCode mudar em versoes futuras (exigido pelo MajorUpgrade).
         private const string ProductCode = "{2A6F9C41-7D53-4E88-B1A2-9C3D5E7F4A62}";
+        private const string UpgradeCode = "{6D4B8E2F-91C7-4A5D-8F3B-2E6C9D1A7B54}";
         private const string AppExe = "OpenTube MP3.exe";
         private const string MsiResource = "Payload.msi";
         private const string LicenseResource = "License.txt";
@@ -582,8 +588,39 @@ namespace OpenTubeMP3.Setup
         }
 
         // ---------------- MSI ----------------
+        [DllImport("msi.dll", EntryPoint = "MsiEnumRelatedProductsW",
+                   CharSet = CharSet.Unicode, ExactSpelling = true)]
+        // BOOL = UINT: MsiEnumRelatedProducts(upgradeCode, reservado, indice, buffer).
+        private static extern uint MsiEnumRelatedProducts(
+            string upgradeCode, uint reservado, uint indice, StringBuilder productCode);
+
+        // Retorna o ProductCode realmente registrado para o UpgradeCode deste produto.
+        private static string FindInstalledProduct()
+        {
+            try
+            {
+                StringBuilder buffer = new StringBuilder(64);
+                for (uint index = 0; index < 16; index++)
+                {
+                    if (MsiEnumRelatedProducts(UpgradeCode, 0, index, buffer) != 0) break;
+                    string found = buffer.ToString();
+                    if (!string.IsNullOrEmpty(found)) return found;
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
+        private static string UninstallProductCode()
+        {
+            string found = FindInstalledProduct();
+            return string.IsNullOrEmpty(found) ? ProductCode : found;
+        }
+
         private static bool IsInstalled()
         {
+            if (FindInstalledProduct() != null) return true;
+
             string[] keys = new string[]
             {
                 "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + ProductCode,
@@ -605,8 +642,17 @@ namespace OpenTubeMP3.Setup
                     catch (Exception) { }
                 }
             }
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpenTube MP3", AppExe);
-            return File.Exists(folder);
+            // Fallback para o caso de uma instalacao antiga sem registro de UpgradeCode.
+            string[] folders = new string[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpenTube MP3", AppExe),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "OpenTube MP3", AppExe)
+            };
+            foreach (string folder in folders)
+            {
+                if (File.Exists(folder)) return true;
+            }
+            return false;
         }
 
         private void StartMsiProcess()
@@ -628,7 +674,8 @@ namespace OpenTubeMP3.Setup
                 string args;
                 if (_uninstallMode)
                 {
-                    args = "/x " + ProductCode + " /qn /norestart /L* \"" + log + "\"";
+                    // Usa o ProductCode registrado (pode mudar entre versoes com MajorUpgrade).
+                    args = "/x \"" + UninstallProductCode() + "\" /qn /norestart /L* \"" + log + "\"";
                 }
                 else
                 {
@@ -638,7 +685,9 @@ namespace OpenTubeMP3.Setup
                            "CREATE_STARTMENU_SHORTCUT=" + (_startCb.IsChecked == true ? "1" : "0");
                 }
 
-                ProcessStartInfo psi = new ProcessStartInfo("msiexec.exe", args);
+                string msiexec = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "msiexec.exe");
+                if (!File.Exists(msiexec)) msiexec = "msiexec.exe";
+                ProcessStartInfo psi = new ProcessStartInfo(msiexec, args);
                 psi.UseShellExecute = false;
                 psi.CreateNoWindow = true;
                 _logTimer = new DispatcherTimer();
@@ -649,6 +698,7 @@ namespace OpenTubeMP3.Setup
                 Task.Factory.StartNew(delegate
                 {
                     int code = -1;
+                    string failure = null;
                     try
                     {
                         using (Process process = Process.Start(psi))
@@ -660,7 +710,7 @@ namespace OpenTubeMP3.Setup
                     catch (Exception ex)
                     {
                         code = -99;
-                        _errorText = ex.Message;
+                        failure = ex.Message;
                     }
                     int result = code;
                     Dispatcher.Invoke(new Action(delegate
@@ -670,8 +720,9 @@ namespace OpenTubeMP3.Setup
                             SetStep(Step.Finish);
                         else
                         {
-                            if (string.IsNullOrEmpty(_errorText))
-                                _errorText = "O Windows Installer retornou o código " + result.ToString(CultureInfo.InvariantCulture) + ".";
+                            if (string.IsNullOrEmpty(failure))
+                                failure = "O Windows Installer retornou o código " + result.ToString(CultureInfo.InvariantCulture) + ".";
+                            _errorText = failure;
                             SetStep(Step.Error);
                         }
                     }));

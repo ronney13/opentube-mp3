@@ -1,7 +1,9 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
-  <!-- MSI real: usado pelo EXE moderno e tambem instalavel diretamente -->
+  <!-- MSI real: usado pelo EXE moderno e tambem instalavel diretamente.
+       Ao publicar uma versao nova, troque apenas o ProductCode: o MajorUpgrade
+       exige ProductCodes diferentes. Mantenha UpgradeCode e GUIDs dos componentes. -->
   <Package Name="OpenTube MP3"
            Manufacturer="OpenTube MP3 (projeto open source)"
            UpgradeCode="{6D4B8E2F-91C7-4A5D-8F3B-2E6C9D1A7B54}"
@@ -25,7 +27,9 @@
     <Property Id="CREATE_DESKTOP_SHORTCUT" Value="1" />
     <Property Id="CREATE_STARTMENU_SHORTCUT" Value="1" />
 
-    <StandardDirectory Id="ProgramFilesFolder">
+    <!-- ProgramFiles6432Folder resolve para Program Files (x64) neste build -platform x64.
+         ProgramFilesFolder sempre apontaria para Program Files (x86). -->
+    <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="INSTALLFOLDER" Name="OpenTube MP3" />
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder">

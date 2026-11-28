@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import queue
+import sys
 from pathlib import Path
 
 from downloader import GerenciadorDownload, OpcoesDownload
@@ -30,7 +31,11 @@ def main(argv: list[str] | None = None) -> int:
         help="formato de audio (padrao: mp3)",
     )
     analisador.add_argument(
-        "-q", "--quality", default="0", help="qualidade: 0 = melhor, ou 320/256/192/128"
+        "-q",
+        "--quality",
+        default="0",
+        choices=["0", "320", "256", "192", "128"],
+        help="qualidade: 0 = melhor, ou 320/256/192/128",
     )
     analisador.add_argument(
         "--sem-tags", action="store_true", help="nao grava tags ID3 nem capa"
@@ -39,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
 
     eventos: queue.Queue = queue.Queue()
     gerenciador = GerenciadorDownload(eventos)
-    gerenciador.iniciar(
+    if not gerenciador.iniciar(
         args.urls,
         OpcoesDownload(
             pasta_saida=str(Path(args.output).expanduser()),
@@ -47,8 +52,11 @@ def main(argv: list[str] | None = None) -> int:
             qualidade=args.quality,
             incluir_tags=not args.sem_tags,
         ),
-    )
+    ):
+        print("Erro: nao foi possivel iniciar os downloads.", file=sys.stderr)
+        return 1
 
+    falhas = 0
     while gerenciador.ocupado or not eventos.empty():
         try:
             tipo, *dados = eventos.get(timeout=0.2)
@@ -62,13 +70,15 @@ def main(argv: list[str] | None = None) -> int:
             if item.status == "Concluido":
                 print(f"[OK] {item.titulo} -> {item.arquivo}")
             elif item.status == "Erro":
-                print(f"[ERRO] {item.titulo}: {item.detalhes}")
+                falhas += 1
+                print(f"[ERRO] {item.titulo}: {item.detalhes}", file=sys.stderr)
         elif tipo == "erro":
-            print(f"  detalhe: {dados[1]}")
+            print(f"  detalhe: {dados[1]}", file=sys.stderr)
         elif tipo == "fim":
             print(f"Fim: {dados[0]}/{dados[1]} concluidos.")
 
-    return 0
+    # Scripts de automacao precisam saber quando algum item falhou.
+    return 1 if falhas else 0
 
 
 if __name__ == "__main__":

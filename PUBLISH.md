@@ -2,7 +2,7 @@
 
 O repositório local já está organizado. Os binários grandes (`ffmpeg.exe`, `.exe`,
 `.msi`, `.deb`, `.rpm`, `.AppImage`, `.flatpak`) ficam fora do Git (`.gitignore`):
- eles devem ser anexados a um **Release**, não commitados.
+eles devem ser anexados a um **Release**, não commitados.
 
 ## 1. Ferramentas
 
@@ -14,6 +14,9 @@ winget install --id GitHub.cli -e --source winget --accept-package-agreements
 Feche e reabra o terminal depois da instalação.
 
 ## 2. Inicializar o repositório local
+
+> O repositório desta pasta **já está inicializado e com o commit feito**. Se você
+> estiver usando esta cópia, pule esta etapa e vá direto para a Etapa 3.
 
 ```bat
 cd /d "C:\Users\ronne\Documents\Projeto Padrão\OpenTubeMP3"
@@ -33,6 +36,7 @@ gh repo create opentube-mp3 --public --source=. --remote=origin --push
 ```
 
 Troque `opentube-mp3` pelo nome desejado. Use `--private` se quiser repositório privado.
+O comando acima já envia os commits existentes; não execute o push da Opção B.
 
 ### Opção B — repositório que já existe
 
@@ -47,9 +51,32 @@ Se o repositório remoto já tiver um README, use antes do push:
 git pull origin main --allow-unrelated-histories
 ```
 
-## 4. Anexar os instaladores a um Release
+## 4. Publicar os instaladores (escolha UMA opção)
 
-Gere os instaladores (veja o README) e depois:
+> **Importante:** não faça as duas coisas para a mesma versão. O workflow
+> `.github/workflows/build.yml` publica o release automaticamente ao receber uma tag
+> `v*`. Se você também criar o release manualmente com `gh release create`, o release
+> será criado/substituído duas vezes e os assets podem divergir.
+
+### Opção 1 (recomendada) — tag dispara o workflow
+
+O workflow compila MSI, EXE moderno, EXE Inno Setup e pacotes Linux, anexa todos os
+artefatos ao release e gera as notas automaticamente. Basta:
+
+```bat
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+Acompanhe com `gh run list --workflow=build.yml` e abra com
+`gh release view v1.1.0 --web`. **Não** execute `gh release create` nesta opção.
+Execuções manuais (`workflow_dispatch`) apenas geram artefatos; não publicam release.
+
+### Opção 2 — release manual (sem CI)
+
+Use apenas se o workflow não estiver disponível. Gere os instaladores localmente e
+crie o release; o `gh release create` cria a tag no remoto, então **não** faça
+`git push origin v1.1.0` depois (isso dispararia o workflow e duplicaria o release):
 
 ```bat
 gh release create v1.1.0 ^
@@ -60,11 +87,11 @@ gh release create v1.1.0 ^
   --title "OpenTube MP3 v1.1.0" --generate-notes
 ```
 
-Os pacotes `.rpm`, `.AppImage` e `.flatpak` são gerados em máquina Linux e podem
-ser anexados depois com `gh release upload v1.1.0 Installer\output\*.rpm
-Installer\output\*.AppImage Installer\output\*.flatpak` ou pelo botão
-*Edit release* no site. Alternativamente, crie uma tag `v1.1.0`: o workflow
-`.github/workflows/build.yml` compila tudo e publica o release automaticamente.
+Para **complementar** um release já existente (por exemplo, após compilar em Linux):
+
+```bat
+gh release upload v1.1.0 "Installer\output\*.rpm" "Installer\output\*.AppImage" "Installer\output\*.flatpak"
+```
 
 ## 5. Verificação
 
@@ -72,4 +99,5 @@ Installer\output\*.AppImage Installer\output\*.flatpak` ou pelo botão
 git remote -v
 git log --oneline -3
 gh repo view --web
+gh release view v1.1.0 --web
 ```
