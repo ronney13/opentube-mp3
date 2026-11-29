@@ -72,33 +72,33 @@ O workflow compila MSI, EXE moderno, EXE Inno Setup e pacotes Linux, anexa todos
 artefatos ao release e gera as notas automaticamente. Basta:
 
 ```bat
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 Acompanhe com `gh run list --workflow=build.yml` e abra com
-`gh release view v1.1.0 --web`. **Não** execute `gh release create` nesta opção.
+`gh release view v1.1.1 --web`. **Não** execute `gh release create` nesta opção.
 Execuções manuais (`workflow_dispatch`) apenas geram artefatos; não publicam release.
 
 ### Opção 2 — release manual (sem CI)
 
 Use apenas se o workflow não estiver disponível. Gere os instaladores localmente e
 crie o release; o `gh release create` cria a tag no remoto, então **não** faça
-`git push origin v1.1.0` depois (isso dispararia o workflow e duplicaria o release):
+`git push origin v1.1.1` depois (isso dispararia o workflow e duplicaria o release):
 
 ```bat
-gh release create v1.1.0 ^
+gh release create v1.1.1 ^
   Installer\output\OpenTubeMP3-Setup.msi ^
   Installer\output\OpenTubeMP3-Setup-Moderno.exe ^
-  Installer\output\OpenTubeMP3-Setup-v1.1.0.exe ^
-  Installer\output\opentube-mp3_1.1.0_all.deb ^
-  --title "OpenTube MP3 v1.1.0" --generate-notes
+  Installer\output\OpenTubeMP3-Setup-v1.1.1.exe ^
+  Installer\output\opentube-mp3_1.1.1_all.deb ^
+  --title "OpenTube MP3 v1.1.1" --generate-notes
 ```
 
 Para **complementar** um release já existente (por exemplo, após compilar em Linux):
 
 ```bat
-gh release upload v1.1.0 "Installer\output\*.rpm" "Installer\output\*.AppImage" "Installer\output\*.flatpak"
+gh release upload v1.1.1 "Installer\output\*.rpm" "Installer\output\*.AppImage" "Installer\output\*.flatpak"
 ```
 
 ## 5. Verificação
@@ -107,5 +107,5 @@ gh release upload v1.1.0 "Installer\output\*.rpm" "Installer\output\*.AppImage" 
 git remote -v
 git log --oneline -3
 gh repo view --web
-gh release view v1.1.0 --web
+gh release view v1.1.1 --web
 ```

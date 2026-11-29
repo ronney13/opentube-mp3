@@ -1,5 +1,5 @@
 Name:           opentube-mp3
-Version:        1.1.0
+Version:        1.1.1
 Release:        1%{?dist}
 Summary:        Downloader e conversor de audio com temas claro e escuro
 License:        MIT
@@ -47,5 +47,6 @@ install -Dm 644 README.md %{buildroot}%{_docdir}/%{name}/README.md
 %doc %{_docdir}/%{name}/README.md
 
 %changelog
-* Wed Nov 25 2026 OpenTube MP3 contributors <opentube-mp3@example.com> - 1.1.0-1
-- Versao 1.1.0: conversao MP3/M4A/WAV/OGG, playlists, tags ID3 e temas.
+* Sun Nov 29 2026 OpenTube MP3 contributors <opentube-mp3@example.com> - 1.1.1-1
+- Versao 1.1.1: interface renovada, conversao MP3/M4A/WAV/OGG, playlists,
+  tags ID3 e temas claro/escuro.

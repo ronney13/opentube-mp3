@@ -1,5 +1,12 @@
 # Changelog — OpenTube MP3
 
+## 1.1.1 (2026-11-29)
+
+- Interface renovada com acento índigo, cabeçalho com barra de destaque,
+  tipografia consistente, botões com hover e linhas zebradas nas tabelas.
+- Todos os instaladores e pacotes atualizados para a versão 1.1.1.
+- Novo `ProductCode` no MSI para permitir atualização limpa via `MajorUpgrade`.
+
 ## 1.1.0 (2026-11-28)
 
 ### Instaladores

@@ -1,7 +1,7 @@
-# AppImage do OpenTube MP3 1.1.0
+# AppImage do OpenTube MP3 1.1.1
 
 Este diretorio contem os arquivos necessarios para gerar
-`OpenTubeMP3-1.1.0-x86_64.AppImage` em uma maquina **Linux**.
+`OpenTubeMP3-1.1.1-x86_64.AppImage` em uma maquina **Linux**.
 
 ## O que o AppImage inclui
 
@@ -55,7 +55,7 @@ sh Linux/appimage/build_appimage.sh
 O script baixa `appimagetool-x86_64.AppImage` do releases continuo do
 AppImageKit, valida a magica `AI\02` do arquivo baixado, monta um `AppDir`
 temporario em `Linux/appimage/build/` e grava o resultado em
-`Installer/output/OpenTubeMP3-1.1.0-x86_64.AppImage` com permissao de execucao.
+`Installer/output/OpenTubeMP3-1.1.1-x86_64.AppImage` com permissao de execucao.
 A arquitetura e passada explicitamente (`ARCH=x86_64`) porque o `appimagetool`
 a infere de bibliotecas `*.so.*` e este AppDir e quase todo em Python puro.
 Se o `pip` do sistema estiver protegido por PEP 668 (Ubuntu 24.04), o script
@@ -65,6 +65,6 @@ e, como ultimo recurso, um venv temporario.
 Para usar:
 
 ```sh
-chmod +x OpenTubeMP3-1.1.0-x86_64.AppImage
-./OpenTubeMP3-1.1.0-x86_64.AppImage
+chmod +x OpenTubeMP3-1.1.1-x86_64.AppImage
+./OpenTubeMP3-1.1.1-x86_64.AppImage
 ```

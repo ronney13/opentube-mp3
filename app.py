@@ -32,7 +32,7 @@ from downloader import (
 )
 
 APP_NOME = "OpenTube MP3"
-VERSAO = "1.1.0"
+VERSAO = "1.1.1"
 
 
 def _pasta_config() -> Path:

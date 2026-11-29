@@ -1,5 +1,5 @@
 #!/bin/sh
-# Monta o AppDir e gera o AppImage do OpenTube MP3 1.1.0.
+# Monta o AppDir e gera o AppImage do OpenTube MP3 1.1.1.
 # Rode em uma distribuicao Linux com python3, FUSE e desktop-file-utils:
 #   sh Linux/appimage/build_appimage.sh
 set -eu
@@ -9,7 +9,7 @@ HERE=$(pwd)
 ROOT=$(cd ../.. && pwd)
 OUTPUT="$ROOT/Installer/output"
 APPDIR="$HERE/build/OpenTubeMP3.AppDir"
-APPNAME="OpenTubeMP3-1.1.0-x86_64.AppImage"
+APPNAME="OpenTubeMP3-1.1.1-x86_64.AppImage"
 APP_ID="com.opentubemp3.OpenTubeMP3"
 TOOL="$HERE/appimagetool-x86_64.AppImage"
 TOOL_URL="https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
