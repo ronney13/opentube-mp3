@@ -434,6 +434,11 @@ class App(tk.Tk):
 
     # --------------------------------------------------------------------- UI
 
+    @staticmethod
+    def _card(parent, titulo: str) -> ttk.LabelFrame:
+        """Cartao padrao usado para organizar as secoes da janela."""
+        return ttk.LabelFrame(parent, text=f"  {titulo}  ", padding=12)
+
     def _construir_ui(self) -> None:
         # O estilo ttk e configurado por _aplicar_tema() (claro/escuro).
 
@@ -484,9 +489,27 @@ class App(tk.Tk):
         self.linha_acento = tk.Frame(self, bg="#4f46e5", height=3)
         self.linha_acento.pack(fill="x")
 
-        # --- links
-        frm_links = ttk.LabelFrame(self, text="  Links  ", padding=10)
-        frm_links.pack(fill="x", padx=14, pady=(14, 8))
+        # --- corpo: duas colunas e painel inferior redimensionavel
+        frm_principal = ttk.Frame(self, padding=(14, 10, 14, 6))
+        frm_principal.pack(fill="both", expand=True)
+        frm_principal.columnconfigure(0, weight=3)
+        frm_principal.columnconfigure(1, weight=2)
+        frm_principal.rowconfigure(1, weight=1)
+        frm_principal.rowconfigure(2, weight=2)
+
+        col_esq = ttk.Frame(frm_principal)
+        col_esq.grid(row=0, column=0, rowspan=2, sticky="nsew")
+        col_esq.columnconfigure(0, weight=1)
+        col_esq.rowconfigure(1, weight=1)
+
+        col_dir = ttk.Frame(frm_principal)
+        col_dir.grid(row=0, column=1, rowspan=2, sticky="nsew", padx=(12, 0))
+        col_dir.columnconfigure(0, weight=1)
+        col_dir.rowconfigure(1, weight=1)
+
+        # --- links (coluna esquerda, topo)
+        frm_links = self._card(col_esq, "Links")
+        frm_links.grid(row=0, column=0, sticky="ew")
 
         self.txt_urls = tk.Text(
             frm_links,
@@ -518,15 +541,19 @@ class App(tk.Tk):
         )
         self.lbl_dica_links.place(relx=0.01, rely=1.0, anchor="sw", y=-2)
 
-        # --- busca integrada
-        frm_busca = ttk.LabelFrame(self, text="  Buscar no YouTube  ", padding=8)
-        frm_busca.pack(fill="x", padx=14, pady=4)
+        # --- busca integrada (coluna esquerda, baixo)
+        frm_busca = self._card(col_esq, "Buscar no YouTube")
+        frm_busca.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
+        frm_busca.columnconfigure(0, weight=1)
+        frm_busca.rowconfigure(2, weight=1)
 
         self.var_busca = tk.StringVar()
-        ttk.Entry(frm_busca, textvariable=self.var_busca).pack(fill="x", pady=(2, 0))
+        ttk.Entry(frm_busca, textvariable=self.var_busca).grid(
+            row=0, column=0, sticky="ew"
+        )
 
         linha_busca = ttk.Frame(frm_busca)
-        linha_busca.pack(fill="x", pady=(8, 6))
+        linha_busca.grid(row=1, column=0, sticky="ew", pady=(8, 6))
         self.btn_buscar = ttk.Button(
             linha_busca, text="Buscar", style="Accent.TButton",
             command=self._buscar, width=12,
@@ -534,15 +561,20 @@ class App(tk.Tk):
         self.btn_buscar.pack(side="left")
         self.lbl_dica_busca = ttk.Label(
             linha_busca,
-            text="Dê duplo clique num resultado para adicionar aos links",
+            text="Duplo clique no resultado adiciona o link",
             font=(FONTE, 9),
             foreground="#6b7280",
         )
         self.lbl_dica_busca.pack(side="left", padx=8)
 
+        frm_tabela_busca = ttk.Frame(frm_busca)
+        frm_tabela_busca.grid(row=2, column=0, sticky="nsew")
+        frm_tabela_busca.columnconfigure(0, weight=1)
+        frm_tabela_busca.rowconfigure(0, weight=1)
+
         colunas_busca = ("titulo", "duracao", "url")
         self.tree_busca = ttk.Treeview(
-            frm_busca,
+            frm_tabela_busca,
             columns=colunas_busca,
             show="headings",
             displaycolumns=("titulo", "duracao"),
@@ -550,20 +582,20 @@ class App(tk.Tk):
         )
         self.tree_busca.heading("titulo", text="Título")
         self.tree_busca.heading("duracao", text="Duração")
-        self.tree_busca.column("titulo", width=680, anchor="w")
+        self.tree_busca.column("titulo", width=520, anchor="w")
         self.tree_busca.column("duracao", width=80, anchor="center")
         self.tree_busca.column("url", width=0)
         scroll_busca = ttk.Scrollbar(
-            frm_busca, orient="vertical", command=self.tree_busca.yview
+            frm_tabela_busca, orient="vertical", command=self.tree_busca.yview
         )
         self.tree_busca.configure(yscrollcommand=scroll_busca.set)
-        self.tree_busca.pack(side="left", fill="both", expand=True)
-        scroll_busca.pack(side="right", fill="y")
+        self.tree_busca.grid(row=0, column=0, sticky="nsew")
+        scroll_busca.grid(row=0, column=1, sticky="ns")
         self.tree_busca.bind("<Double-1>", self._adicionar_selecionado)
 
-        # --- configuracoes
-        frm_cfg = ttk.LabelFrame(self, text="  Configuracoes  ", padding=12)
-        frm_cfg.pack(fill="x", padx=14, pady=4)
+        # --- configuracoes (coluna direita, topo)
+        frm_cfg = self._card(col_dir, "Configurações")
+        frm_cfg.grid(row=0, column=0, sticky="ew")
         frm_cfg.columnconfigure(1, weight=1)
 
         ttk.Label(frm_cfg, text="Pasta de saída:", font=(FONTE, 10, "bold")).grid(
@@ -582,23 +614,25 @@ class App(tk.Tk):
 
         ttk.Label(
             frm_cfg, text="Formato:", font=(FONTE, 10, "bold")
-        ).grid(row=1, column=0, sticky="w", pady=(10, 0))
+        ).grid(row=1, column=0, sticky="w", pady=(12, 0))
         self.cmb_formato = ttk.Combobox(
             frm_cfg, values=FORMATOS, state="readonly", width=10
         )
-        self.cmb_formato.grid(row=1, column=1, sticky="w", padx=8, pady=(10, 0))
+        self.cmb_formato.grid(row=1, column=1, sticky="w", padx=8, pady=(12, 0))
         self.cmb_formato.current(0)
 
         ttk.Label(
             frm_cfg, text="Qualidade:", font=(FONTE, 10, "bold")
-        ).grid(row=1, column=2, sticky="w", pady=(10, 0))
+        ).grid(row=2, column=0, sticky="w", pady=(8, 0))
         self.cmb_qualidade = ttk.Combobox(
             frm_cfg,
             values=[q[0] for q in QUALIDADES],
             state="readonly",
             width=24,
         )
-        self.cmb_qualidade.grid(row=1, column=3, sticky="w", padx=(8, 0), pady=(10, 0))
+        self.cmb_qualidade.grid(
+            row=2, column=1, columnspan=3, sticky="ew", pady=(8, 0)
+        )
         self.cmb_qualidade.current(0)
 
         self.var_tags = tk.BooleanVar(value=True)
@@ -606,11 +640,13 @@ class App(tk.Tk):
             frm_cfg,
             text="Salvar tags ID3 e capa do vídeo",
             variable=self.var_tags,
-        ).grid(row=2, column=0, columnspan=4, sticky="w", pady=(10, 0))
+        ).grid(row=3, column=0, columnspan=4, sticky="w", pady=(12, 0))
 
-        # --- acoes
-        frm_acoes = ttk.Frame(self, padding=(14, 6))
-        frm_acoes.pack(fill="x")
+        # --- acoes (coluna direita, baixo)
+        frm_acoes = self._card(col_dir, "Ações")
+        frm_acoes.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
+        frm_acoes.columnconfigure(0, weight=1)
+        frm_acoes.columnconfigure(1, weight=1)
 
         self.btn_baixar = tk.Button(
             frm_acoes,
@@ -622,12 +658,12 @@ class App(tk.Tk):
             activeforeground="white",
             relief="flat",
             font=(FONTE, 11, "bold"),
-            padx=22,
-            pady=9,
+            padx=18,
+            pady=10,
             cursor="hand2",
             highlightthickness=0,
         )
-        self.btn_baixar.pack(side="left")
+        self.btn_baixar.grid(row=0, column=0, columnspan=2, sticky="ew")
 
         self.btn_cancelar = ttk.Button(
             frm_acoes,
@@ -635,29 +671,34 @@ class App(tk.Tk):
             command=self._cancelar,
             state="disabled",
         )
-        self.btn_cancelar.pack(side="left", padx=10)
+        self.btn_cancelar.grid(row=0, column=2, sticky="ew", padx=(8, 0))
 
         self.barra = ttk.Progressbar(
-            frm_acoes, mode="determinate", maximum=100, length=220
+            frm_acoes, mode="determinate", maximum=100
         )
-        self.barra.pack(side="left", padx=(18, 10))
+        self.barra.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(14, 0))
 
         self.var_status = tk.StringVar(value="Pronto")
         self.lbl_status = tk.Label(
             frm_acoes, textvariable=self.var_status, bg=FUNDO, font=(FONTE, 9, "bold")
         )
-        self.lbl_status.pack(side="left")
+        self.lbl_status.grid(row=2, column=0, columnspan=3, sticky="w", pady=(10, 0))
 
-        # --- fila
-        frm_fila = ttk.LabelFrame(self, text="  Fila de downloads  ", padding=6)
-        frm_fila.pack(fill="both", expand=True, padx=14, pady=4)
+        # --- painel inferior: fila e registro lado a lado
+        painel = ttk.PanedWindow(frm_principal, orient="horizontal")
+        painel.grid(row=2, column=0, columnspan=2, sticky="nsew", pady=(14, 0))
+
+        frm_fila = self._card(painel, "Fila de downloads")
+        frm_log = self._card(painel, "Registro")
+        painel.add(frm_fila, weight=3)
+        painel.add(frm_log, weight=2)
 
         colunas = ("num", "titulo", "status", "progresso")
-        self.tree = ttk.Treeview(frm_fila, columns=colunas, show="headings", height=7)
+        self.tree = ttk.Treeview(frm_fila, columns=colunas, show="headings", height=8)
         for col, texto, largura in (
             ("num", "#", 42),
-            ("titulo", "Titulo / link", 480),
-            ("status", "Status", 150),
+            ("titulo", "Titulo / link", 420),
+            ("status", "Status", 140),
             ("progresso", "Progresso", 90),
         ):
             self.tree.heading(col, text=texto)
@@ -672,13 +713,9 @@ class App(tk.Tk):
         self.tree.tag_configure("erro", foreground="#dc2626")
         self.tree.tag_configure("ativo", foreground="#1d4ed8")
 
-        # --- log
-        frm_log = ttk.LabelFrame(self, text="  Registro  ", padding=6)
-        frm_log.pack(fill="both", padx=14, pady=(4, 14))
-
         self.log = ScrolledText(
             frm_log,
-            height=6,
+            height=8,
             wrap="word",
             font=(FONTE_MONO, 9),
             state="disabled",

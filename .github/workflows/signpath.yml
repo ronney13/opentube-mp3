@@ -1,0 +1,97 @@
+name: Assinar Release com SignPath
+
+# Assina os instaladores Windows de um Release já publicado usando a
+# SignPath Foundation (gratuita para projetos open source).
+# So executa de verdade quando as variaveis SIGNPATH_* estao configuradas.
+# Guia: Windows/SIGNING.md
+
+on:
+  # Disparo automatico depois que o build publica o Release.
+  push:
+    tags:
+      - 'v*'
+  # Ou execute manualmente para assinar um Release existente.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag do Release (ex.: v1.1.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  sign:
+    name: Assinar EXE e MSI
+    runs-on: windows-latest
+    if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+      SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+      SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+      SIGNPATH_ARTIFACT_CONFIG_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG }}
+    steps:
+      - name: Baixar instaladores do Release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force unsigned | Out-Null
+          gh release download $env:TAG --dir unsigned `
+            --pattern '*.exe' --pattern '*.msi'
+          $arquivos = @(Get-ChildItem unsigned -File)
+          if ($arquivos.Count -eq 0) { throw "Nenhum .exe/.msi no release $env:TAG" }
+          $arquivos | ForEach-Object { "Baixado: $($_.Name)" }
+
+      - name: Enviar artefato para o SignPath
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: unsigned/*
+          if-no-files-found: error
+
+      - name: Assinar com SignPath
+        id: signpath
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Verificar assinaturas
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem signed -Recurse -File |
+            Where-Object { $_.Extension -in '.exe', '.msi' } |
+            ForEach-Object {
+              $sig = Get-AuthenticodeSignature $_.FullName
+              Write-Host "$($_.Name): $($sig.Status)"
+              if ($sig.Status -ne 'Valid') {
+                throw "Assinatura invalida: $($_.FullName)"
+              }
+            }
+
+      - name: Substituir assets do Release pelos assinados
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $arquivos = @(Get-ChildItem signed -Recurse -File |
+            Where-Object { $_.Extension -in '.exe', '.msi' } |
+            ForEach-Object { $_.FullName })
+          if ($arquivos.Count -eq 0) { throw 'Nenhum arquivo assinado encontrado.' }
+          gh release upload $env:TAG @arquivos --clobber
+          Write-Host "Release $env:TAG atualizado com $($arquivos.Count) arquivo(s) assinado(s)."
