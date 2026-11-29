@@ -61,6 +61,8 @@ Validações realizadas: assistente Inno Setup, MSI (instalação administrativa
 > **Assinatura digital:** os binários Windows podem ser assinados com certificado
 > OV/EV. Veja `Windows/SIGNING.md`; o GitHub Actions assina automaticamente quando
 > os secrets `SIGNING_CERT_PFX` e `SIGNING_CERT_PASSWORD` estão configurados.
+> Para projetos open source existe também a **SignPath Foundation**, que assina
+> gratuitamente — detalhes no mesmo guia.
 
 ### Como gerar cada instalador
 
