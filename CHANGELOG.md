@@ -24,6 +24,9 @@
 - `.deb`: modo `ar` corrigido e verificação reforçada de md5sums/permissões.
 
 ### Melhorias
+- Interface renovada: acento índigo, cabeçalho com barra de destaque, tipografia
+  consistente, botões com hover, progressbar combinado com o tema, linhas
+  zebradas nas tabelas e ícones/textos com acentuação correta.
 - Scripts de compilação com checagem de erro e pausa condicional.
 - Download do FFmpeg com retry, validação e limpeza segura.
 - README, `Linux/README.md`, `PUBLISH.md` e `Windows/SIGNING.md` atualizados.

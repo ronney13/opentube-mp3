@@ -61,6 +61,9 @@ CABECALHO = "#1f2937"
 VERDE = "#16a34a"
 VERDE_CLARO = "#dcfce7"
 
+FONTE = "Segoe UI"
+FONTE_MONO = "Consolas"
+
 # Paletas dos temas. Mesmas chaves nos dois modos para simplificar a troca.
 TEMAS: dict[str, dict[str, str]] = {
     "claro": {
@@ -80,6 +83,13 @@ TEMAS: dict[str, dict[str, str]] = {
         "sucesso": "#15803d",
         "erro": "#dc2626",
         "ativo": "#1d4ed8",
+        "acento": "#4f46e5",
+        "acento_hover": "#4338ca",
+        "acento_texto": "#ffffff",
+        "superficie": "#ffffff",
+        "linha": "#e2e8f0",
+        "selecao": "#e0e7ff",
+        "faixa": "#f8fafc",
     },
     "escuro": {
         "fundo": "#1b1f27",
@@ -98,6 +108,13 @@ TEMAS: dict[str, dict[str, str]] = {
         "sucesso": "#4ade80",
         "erro": "#f87171",
         "ativo": "#60a5fa",
+        "acento": "#6366f1",
+        "acento_hover": "#818cf8",
+        "acento_texto": "#ffffff",
+        "superficie": "#232a35",
+        "linha": "#334155",
+        "selecao": "#312e81",
+        "faixa": "#232b38",
     },
 }
 
@@ -109,8 +126,8 @@ class App(tk.Tk):
         super().__init__()
         self._ajustar_dpi()
         self.title(f"{APP_NOME}  v{VERSAO}")
-        self.geometry("940x810")
-        self.minsize(840, 690)
+        self.geometry("980x860")
+        self.minsize(880, 720)
         self.configure(bg=FUNDO)
 
         self.eventos: queue.Queue = queue.Queue()
@@ -213,25 +230,53 @@ class App(tk.Tk):
                 pass
 
         estilo.configure("TFrame", background=t["fundo"])
-        estilo.configure("TLabel", background=t["fundo"], foreground=t["texto"])
+        estilo.configure(
+            "TLabel", background=t["fundo"], foreground=t["texto"],
+            font=(FONTE, 10),
+        )
         estilo.configure(
             "TLabelframe",
             background=t["fundo"],
             foreground=t["texto"],
-            bordercolor=t["borda"],
+            bordercolor=t["linha"],
+            relief="flat",
+            borderwidth=1,
         )
-        estilo.configure("TLabelframe.Label", background=t["fundo"], foreground=t["texto"])
+        estilo.configure(
+            "TLabelframe.Label",
+            background=t["fundo"],
+            foreground=t["acento"],
+            font=(FONTE, 10, "bold"),
+        )
         estilo.configure(
             "TButton",
             background=t["botao"],
             foreground=t["texto"],
             bordercolor=t["borda"],
-            focuscolor=t["botao"],
-            padding=4,
+            focuscolor=t["acento"],
+            padding=(12, 6),
+            relief="flat",
+            font=(FONTE, 10),
         )
         estilo.map(
             "TButton",
             background=[("active", t["botao_hover"])],
+            foreground=[("disabled", t["texto_secundario"])],
+        )
+        # Botao de destaque usado em Buscar/Colar.
+        estilo.configure(
+            "Accent.TButton",
+            background=t["acento"],
+            foreground=t["acento_texto"],
+            bordercolor=t["acento"],
+            focuscolor=t["acento"],
+            padding=(14, 7),
+            relief="flat",
+            font=(FONTE, 10, "bold"),
+        )
+        estilo.map(
+            "Accent.TButton",
+            background=[("active", t["acento_hover"])],
             foreground=[("disabled", t["texto_secundario"])],
         )
         estilo.configure(
@@ -240,6 +285,8 @@ class App(tk.Tk):
             foreground=t["texto"],
             insertcolor=t["texto"],
             bordercolor=t["borda"],
+            padding=(8, 6),
+            font=(FONTE, 10),
         )
         estilo.configure(
             "TCombobox",
@@ -249,6 +296,8 @@ class App(tk.Tk):
             bordercolor=t["borda"],
             insertcolor=t["texto"],
             arrowcolor=t["texto"],
+            padding=(6, 4),
+            font=(FONTE, 10),
         )
         estilo.map(
             "TCombobox",
@@ -260,32 +309,36 @@ class App(tk.Tk):
             background=t["fundo"],
             foreground=t["texto"],
             indicatorcolor=t["entrada"],
+            font=(FONTE, 10),
         )
         estilo.configure(
             "Treeview",
             background=t["entrada"],
             fieldbackground=t["entrada"],
             foreground=t["texto"],
-            bordercolor=t["borda"],
-            rowheight=24,
+            bordercolor=t["linha"],
+            rowheight=28,
+            font=(FONTE, 9),
         )
         estilo.configure(
             "Treeview.Heading",
             background=t["cabecalho_tabela"],
             foreground=t["texto"],
-            bordercolor=t["borda"],
+            bordercolor=t["linha"],
             relief="flat",
+            padding=(6, 8),
+            font=(FONTE, 9, "bold"),
         )
         estilo.map(
             "Treeview.Heading", background=[("active", t["cabecalho_tabela"])]
         )
         estilo.configure(
             "TProgressbar",
-            background=t["verde"],
+            background=t["acento"],
             troughcolor=t["entrada"],
-            bordercolor=t["borda"],
-            lightcolor=t["verde"],
-            darkcolor=t["verde"],
+            bordercolor=t["linha"],
+            lightcolor=t["acento"],
+            darkcolor=t["acento"],
         )
         estilo.configure(
             "Vertical.TScrollbar",
@@ -298,36 +351,53 @@ class App(tk.Tk):
         # Widgets tk puros (nao sao afetados pelo ttk.Style).
         self.configure(bg=t["fundo"])
         self.cabecalho.config(bg=t["cabecalho"])
-        self.lbl_titulo.config(bg=t["cabecalho"], fg=t["texto_no_cabecalho"])
-        self.lbl_subtitulo.config(bg=t["cabecalho"], fg=t["subtitulo"])
+        self.barra_marca.config(bg=t["acento"])
+        self.linha_acento.config(bg=t["acento"])
+        self.lbl_titulo.config(
+            bg=t["cabecalho"], fg=t["texto_no_cabecalho"], font=(FONTE, 20, "bold")
+        )
+        self.lbl_subtitulo.config(
+            bg=t["cabecalho"], fg=t["subtitulo"], font=(FONTE, 10)
+        )
         self.btn_tema.config(
             text="☀ Claro" if nome == "escuro" else "☾ Escuro",
-            bg="#1e293b" if nome == "escuro" else "#374151",
-            activebackground="#334155" if nome == "escuro" else "#4b5563",
-            fg="#ffffff",
-            activeforeground="#ffffff",
+            bg=t["acento"],
+            activebackground=t["acento_hover"],
+            fg=t["acento_texto"],
+            activeforeground=t["acento_texto"],
+            font=(FONTE, 9, "bold"),
+            highlightthickness=0,
         )
         self.txt_urls.config(
             bg=t["entrada"],
             fg=t["texto"],
-            insertbackground=t["texto"],
+            insertbackground=t["acento"],
             highlightbackground=t["borda"],
-            selectbackground=t["verde"],
+            highlightcolor=t["acento"],
+            highlightthickness=1,
+            selectbackground=t["selecao"],
+            font=(FONTE_MONO, 10),
         )
-        self.lbl_dica_links.config(foreground=t["texto_secundario"])
-        self.lbl_dica_busca.config(foreground=t["texto_secundario"])
+        self.lbl_dica_links.config(foreground=t["texto_secundario"], font=(FONTE, 9))
+        self.lbl_dica_busca.config(foreground=t["texto_secundario"], font=(FONTE, 9))
         self.btn_baixar.config(
-            bg=t["verde"],
-            fg="#ffffff",
-            activebackground=t["verde_hover"],
-            activeforeground="#ffffff",
+            bg=t["acento"],
+            fg=t["acento_texto"],
+            activebackground=t["acento_hover"],
+            activeforeground=t["acento_texto"],
+            font=(FONTE, 11, "bold"),
+            highlightthickness=0,
         )
-        self.lbl_status.config(bg=t["fundo"], fg=t["texto"])
+        self.lbl_status.config(
+            bg=t["fundo"], fg=t["texto_secundario"], font=(FONTE, 9, "bold")
+        )
         self.log.config(
             bg=t["entrada"],
             fg=t["texto"],
-            insertbackground=t["texto"],
-            selectbackground=t["verde"],
+            insertbackground=t["acento"],
+            selectbackground=t["selecao"],
+            font=(FONTE_MONO, 9),
+            highlightthickness=0,
         )
         self.log.tag_configure("erro", foreground=t["erro"])
         self.log.tag_configure("ok", foreground=t["sucesso"])
@@ -335,8 +405,12 @@ class App(tk.Tk):
         self.tree.tag_configure("ok", foreground=t["sucesso"])
         self.tree.tag_configure("erro", foreground=t["erro"])
         self.tree.tag_configure("ativo", foreground=t["ativo"])
+        self.tree.tag_configure("faixa", background=t["faixa"])
+        self.tree_busca.tag_configure("faixa", background=t["faixa"])
         self.rodape.config(bg=t["fundo"])
-        self.lbl_rodape.config(bg=t["fundo"], fg=t["subtitulo"])
+        self.lbl_rodape.config(
+            bg=t["fundo"], fg=t["texto_secundario"], font=(FONTE, 8)
+        )
 
         self._titulo_escuro(nome == "escuro")
 
@@ -364,41 +438,51 @@ class App(tk.Tk):
         # O estilo ttk e configurado por _aplicar_tema() (claro/escuro).
 
         # --- cabecalho
-        self.cabecalho = tk.Frame(self, bg=CABECALHO, height=76)
+        self.cabecalho = tk.Frame(self, bg=CABECALHO, height=88)
         self.cabecalho.pack(fill="x")
         self.cabecalho.pack_propagate(False)
+
+        self.barra_marca = tk.Frame(self.cabecalho, bg="#4f46e5", width=6)
+        self.barra_marca.pack(side="left", fill="y")
+
+        titulo_box = tk.Frame(self.cabecalho, bg=CABECALHO)
+        titulo_box.pack(side="left", padx=(16, 0))
         self.lbl_titulo = tk.Label(
-            self.cabecalho,
-            text="  ♪  OpenTube MP3",
+            titulo_box,
+            text="♪  OpenTube MP3",
             bg=CABECALHO,
             fg="white",
-            font=("Segoe UI", 19, "bold"),
+            font=(FONTE, 20, "bold"),
         )
-        self.lbl_titulo.pack(side="left", pady=12)
+        self.lbl_titulo.pack(anchor="w", pady=(18, 0))
         self.lbl_subtitulo = tk.Label(
-            self.cabecalho,
-            text="conversor de audio  |  100% gratuito e open source",
+            titulo_box,
+            text="conversor de áudio  •  100% gratuito e open source",
             bg=CABECALHO,
             fg="#9ca3af",
-            font=("Segoe UI", 9),
+            font=(FONTE, 10),
         )
-        self.lbl_subtitulo.pack(side="left", padx=(6, 0), pady=(22, 0))
+        self.lbl_subtitulo.pack(anchor="w", pady=(2, 0))
 
         self.btn_tema = tk.Button(
             self.cabecalho,
             text="☾ Escuro",
             command=self._alternar_tema,
-            bg="#374151",
+            bg="#4f46e5",
             fg="#ffffff",
-            activebackground="#4b5563",
+            activebackground="#4338ca",
             activeforeground="#ffffff",
             relief="flat",
-            font=("Segoe UI", 9, "bold"),
-            padx=10,
-            pady=4,
+            font=(FONTE, 9, "bold"),
+            padx=12,
+            pady=6,
             cursor="hand2",
+            highlightthickness=0,
         )
-        self.btn_tema.pack(side="right", padx=14)
+        self.btn_tema.pack(side="right", padx=18)
+
+        self.linha_acento = tk.Frame(self, bg="#4f46e5", height=3)
+        self.linha_acento.pack(fill="x")
 
         # --- links
         frm_links = ttk.LabelFrame(self, text="  Links  ", padding=10)
@@ -408,26 +492,28 @@ class App(tk.Tk):
             frm_links,
             height=4,
             wrap="word",
-            font=("Consolas", 10),
-            relief="solid",
+            font=(FONTE_MONO, 10),
+            relief="flat",
             bd=1,
-            padx=6,
-            pady=6,
+            padx=10,
+            pady=8,
+            highlightthickness=1,
         )
         self.txt_urls.pack(side="left", fill="both", expand=True)
 
         col_botoes = ttk.Frame(frm_links)
-        col_botoes.pack(side="left", fill="y", padx=(8, 0))
-        ttk.Button(col_botoes, text="Colar", command=self._colar, width=12).pack(
-            fill="x", pady=(0, 4)
-        )
-        ttk.Button(col_botoes, text="Limpar", command=self._limpar_urls, width=12).pack(
-            fill="x"
-        )
+        col_botoes.pack(side="left", fill="y", padx=(10, 0))
+        ttk.Button(
+            col_botoes, text="Colar", style="Accent.TButton",
+            command=self._colar, width=12,
+        ).pack(fill="x", pady=(0, 6))
+        ttk.Button(
+            col_botoes, text="Limpar", command=self._limpar_urls, width=12
+        ).pack(fill="x")
         self.lbl_dica_links = ttk.Label(
             frm_links,
-            text="Cole um link por linha. Playlists tambem funcionam.",
-            font=("Segoe UI", 8),
+            text="Cole um link por linha. Playlists também funcionam.",
+            font=(FONTE, 9),
             foreground="#6b7280",
         )
         self.lbl_dica_links.place(relx=0.01, rely=1.0, anchor="sw", y=-2)
@@ -437,18 +523,19 @@ class App(tk.Tk):
         frm_busca.pack(fill="x", padx=14, pady=4)
 
         self.var_busca = tk.StringVar()
-        ttk.Entry(frm_busca, textvariable=self.var_busca).pack(fill="x")
+        ttk.Entry(frm_busca, textvariable=self.var_busca).pack(fill="x", pady=(2, 0))
 
         linha_busca = ttk.Frame(frm_busca)
-        linha_busca.pack(fill="x", pady=(6, 4))
+        linha_busca.pack(fill="x", pady=(8, 6))
         self.btn_buscar = ttk.Button(
-            linha_busca, text="Buscar", command=self._buscar, width=12
+            linha_busca, text="Buscar", style="Accent.TButton",
+            command=self._buscar, width=12,
         )
         self.btn_buscar.pack(side="left")
         self.lbl_dica_busca = ttk.Label(
             linha_busca,
             text="Dê duplo clique num resultado para adicionar aos links",
-            font=("Segoe UI", 8),
+            font=(FONTE, 9),
             foreground="#6b7280",
         )
         self.lbl_dica_busca.pack(side="left", padx=8)
@@ -479,7 +566,9 @@ class App(tk.Tk):
         frm_cfg.pack(fill="x", padx=14, pady=4)
         frm_cfg.columnconfigure(1, weight=1)
 
-        ttk.Label(frm_cfg, text="Pasta de saida:").grid(row=0, column=0, sticky="w")
+        ttk.Label(frm_cfg, text="Pasta de saída:", font=(FONTE, 10, "bold")).grid(
+            row=0, column=0, sticky="w"
+        )
         self.var_pasta = tk.StringVar()
         ttk.Entry(frm_cfg, textvariable=self.var_pasta).grid(
             row=0, column=1, sticky="ew", padx=8
@@ -491,14 +580,18 @@ class App(tk.Tk):
             row=0, column=3, padx=(4, 0)
         )
 
-        ttk.Label(frm_cfg, text="Formato:").grid(row=1, column=0, sticky="w", pady=(10, 0))
+        ttk.Label(
+            frm_cfg, text="Formato:", font=(FONTE, 10, "bold")
+        ).grid(row=1, column=0, sticky="w", pady=(10, 0))
         self.cmb_formato = ttk.Combobox(
             frm_cfg, values=FORMATOS, state="readonly", width=10
         )
         self.cmb_formato.grid(row=1, column=1, sticky="w", padx=8, pady=(10, 0))
         self.cmb_formato.current(0)
 
-        ttk.Label(frm_cfg, text="Qualidade:").grid(row=1, column=2, sticky="w", pady=(10, 0))
+        ttk.Label(
+            frm_cfg, text="Qualidade:", font=(FONTE, 10, "bold")
+        ).grid(row=1, column=2, sticky="w", pady=(10, 0))
         self.cmb_qualidade = ttk.Combobox(
             frm_cfg,
             values=[q[0] for q in QUALIDADES],
@@ -521,17 +614,18 @@ class App(tk.Tk):
 
         self.btn_baixar = tk.Button(
             frm_acoes,
-            text="⬇  Baixar audio",
+            text="⬇  Baixar áudio",
             command=self._iniciar,
-            bg=VERDE,
+            bg="#4f46e5",
             fg="white",
-            activebackground="#12833c",
+            activebackground="#4338ca",
             activeforeground="white",
             relief="flat",
-            font=("Segoe UI", 10, "bold"),
-            padx=18,
-            pady=7,
+            font=(FONTE, 11, "bold"),
+            padx=22,
+            pady=9,
             cursor="hand2",
+            highlightthickness=0,
         )
         self.btn_baixar.pack(side="left")
 
@@ -541,14 +635,16 @@ class App(tk.Tk):
             command=self._cancelar,
             state="disabled",
         )
-        self.btn_cancelar.pack(side="left", padx=8)
+        self.btn_cancelar.pack(side="left", padx=10)
 
-        self.barra = ttk.Progressbar(frm_acoes, mode="determinate", maximum=100, length=180)
-        self.barra.pack(side="left", padx=(16, 8))
+        self.barra = ttk.Progressbar(
+            frm_acoes, mode="determinate", maximum=100, length=220
+        )
+        self.barra.pack(side="left", padx=(18, 10))
 
         self.var_status = tk.StringVar(value="Pronto")
         self.lbl_status = tk.Label(
-            frm_acoes, textvariable=self.var_status, bg=FUNDO, font=("Segoe UI", 9)
+            frm_acoes, textvariable=self.var_status, bg=FUNDO, font=(FONTE, 9, "bold")
         )
         self.lbl_status.pack(side="left")
 
@@ -584,9 +680,12 @@ class App(tk.Tk):
             frm_log,
             height=6,
             wrap="word",
-            font=("Consolas", 9),
+            font=(FONTE_MONO, 9),
             state="disabled",
             bg="#ffffff",
+            highlightthickness=0,
+            padx=8,
+            pady=6,
         )
         self.log.pack(fill="both", expand=True)
         self.log.tag_configure("erro", foreground="#b91c1c")
@@ -598,10 +697,10 @@ class App(tk.Tk):
         self.rodape.pack(fill="x", side="bottom")
         self.lbl_rodape = tk.Label(
             self.rodape,
-            text="Codigo aberto • yt-dlp (Unlicense) + FFmpeg (LGPL/GPL) • use apenas conteudos que voce tem direito de baixar",
+            text="Código aberto  •  yt-dlp (Unlicense) + FFmpeg (LGPL/GPL)  •  use apenas conteúdos que você tem direito de baixar",
             bg=FUNDO,
             fg="#9ca3af",
-            font=("Segoe UI", 8),
+            font=(FONTE, 8),
         )
         self.lbl_rodape.pack(side="left", padx=14)
 
@@ -813,7 +912,7 @@ class App(tk.Tk):
             self._log(str(evento[1]))
         elif tipo == "busca_resultados":
             self.tree_busca.delete(*self.tree_busca.get_children())
-            for resultado in evento[1]:
+            for pos, resultado in enumerate(evento[1]):
                 self.tree_busca.insert(
                     "",
                     "end",
@@ -822,6 +921,7 @@ class App(tk.Tk):
                         self._formatar_duracao(resultado.get("duracao")),
                         resultado["url"],
                     ),
+                    tags=("faixa",) if pos % 2 else (),
                 )
             self._log(f"{len(evento[1])} resultado(s) encontrado(s).", "ok")
         elif tipo == "busca_erro":
@@ -850,6 +950,11 @@ class App(tk.Tk):
         else:
             tag = "ativo"
 
+        etiquetas = []
+        if indice % 2:
+            etiquetas.append("faixa")
+        if tag:
+            etiquetas.append(tag)
         self.tree.item(
             iid,
             values=(
@@ -858,7 +963,7 @@ class App(tk.Tk):
                 item.status,
                 f"{item.progresso:.0f}%",
             ),
-            tags=(tag,) if tag else (),
+            tags=tuple(etiquetas),
         )
         self._atualizar_progresso(item)
 
@@ -875,6 +980,7 @@ class App(tk.Tk):
                     item.status,
                     f"{item.progresso:.0f}%",
                 ),
+                tags=("faixa",) if indice % 2 else (),
             )
 
     def _atualizar_progresso(self, item: ItemDownload | None = None) -> None:
