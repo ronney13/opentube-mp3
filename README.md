@@ -31,7 +31,7 @@ Histórico de mudanças: `CHANGELOG.md`.
 
 ## Instalação no Windows (recomendada)
 
-1. Execute **`Installer\output\OpenTubeMP3-Setup-v1.1.1.exe`** (≈ 81 MB).
+1. Execute **`Installer\output\OpenTubeMP3-Setup-v1.1.2.exe`** (≈ 81 MB).
 2. O assistente moderno (português ou inglês) instala tudo em `C:\Program Files\OpenTube MP3`.
    - **Não é preciso ter Python nem FFmpeg instalados**: o Python vem dentro de `OpenTube MP3.exe` e o FFmpeg vem junto do programa.
 3. Nas opções de atalhos, deixe marcado **Criar atalho na área de trabalho** (e o do menu Iniciar, se quiser).
@@ -46,11 +46,11 @@ Validações realizadas: assistente Inno Setup, MSI (instalação administrativa
 | Plataforma | Arquivo em `Installer/output/` | Instalação |
 |---|---|---|
 | Windows 10/11 — assistente moderno (WPF, tema claro/escuro) | `OpenTubeMP3-Setup-Moderno.exe` | duplo clique |
-| Windows 10/11 — assistente Inno Setup | `OpenTubeMP3-Setup-v1.1.1.exe` | duplo clique |
+| Windows 10/11 — assistente Inno Setup | `OpenTubeMP3-Setup-v1.1.2.exe` | duplo clique |
 | Windows — pacote MSI | `OpenTubeMP3-Setup.msi` | `msiexec /i OpenTubeMP3-Setup.msi` |
-| Ubuntu / Debian / Mint | `opentube-mp3_1.1.1_all.deb` | `sudo apt install ./opentube-mp3_1.1.1_all.deb` |
-| Fedora / RHEL / openSUSE | `opentube-mp3-1.1.1-1.noarch.rpm` | `sudo dnf install ./opentube-mp3-1.1.1-1.noarch.rpm` |
-| Linux universal | `OpenTubeMP3-1.1.1-x86_64.AppImage` | `chmod +x` e execute |
+| Ubuntu / Debian / Mint | `opentube-mp3_1.1.2_all.deb` | `sudo apt install ./opentube-mp3_1.1.2_all.deb` |
+| Fedora / RHEL / openSUSE | `opentube-mp3-1.1.2-1.noarch.rpm` | `sudo dnf install ./opentube-mp3-1.1.2-1.noarch.rpm` |
+| Linux universal | `OpenTubeMP3-1.1.2-x86_64.AppImage` | `chmod +x` e execute |
 | Linux com sandbox | `com.opentubemp3.OpenTubeMP3.flatpak` | `flatpak install ./com.opentubemp3.OpenTubeMP3.flatpak` |
 
 > macOS e iOS **não** estão incluídos nesta entrega: não é possível compilar nem

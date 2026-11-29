@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "Installer" / "output"
 PACKAGE = "opentube-mp3"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ARCHITECTURE = "all"  # codigo Python puro: serve para amd64, arm64, etc.
 DESTINO = OUTPUT / ("%s_%s_%s.deb" % (PACKAGE, VERSION, ARCHITECTURE))
 
@@ -266,7 +266,7 @@ def verify(path):
         assert "control" in names and "postinst" in names, names
         control = tar.extractfile("control").read().decode("utf-8")
         assert "Package: opentube-mp3" in control
-        assert "Version: 1.1.1" in control
+        assert "Version: 1.1.2" in control
         assert "Architecture: all" in control
         assert "Depends: python3 (>= 3.8), python3-tk, ffmpeg, yt-dlp" in control
         assert tar.getmember("postinst").mode == 0o755

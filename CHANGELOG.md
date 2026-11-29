@@ -1,5 +1,11 @@
 # Changelog — OpenTube MP3
 
+## 1.1.2 (2026-11-29)
+
+- Layout reorganizado em cards: entrada/busca à esquerda, configurações/ações à
+  direita e fila/registro em painel inferior redimensionável.
+- Instaladores e pacotes atualizados para a versão 1.1.2, com novo `ProductCode`.
+
 ## 1.1.1 (2026-11-29)
 
 - Interface renovada com acento índigo, cabeçalho com barra de destaque,

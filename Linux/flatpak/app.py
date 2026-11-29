@@ -32,7 +32,7 @@ from downloader import (
 )
 
 APP_NOME = "OpenTube MP3"
-VERSAO = "1.1.1"
+VERSAO = "1.1.2"
 
 
 def _pasta_config() -> Path:
@@ -58,8 +58,6 @@ QUALIDADES = [
 
 FUNDO = "#f3f5f9"
 CABECALHO = "#1f2937"
-VERDE = "#16a34a"
-VERDE_CLARO = "#dcfce7"
 
 FONTE = "Segoe UI"
 FONTE_MONO = "Consolas"
@@ -777,7 +775,7 @@ class App(tk.Tk):
             elif sys.platform == "darwin":
                 subprocess.run(["open", str(pasta)], check=False)
             else:
-                subprocess.run(["xdg-open", str(pasta)], check=False)
+                subprocess.run(["xdg-open", "--", str(pasta)], check=False)
         except OSError as exc:
             messagebox.showerror("Erro", f"Nao foi possivel abrir a pasta:\n{exc}")
 

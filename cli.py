@@ -19,6 +19,9 @@ def main(argv: list[str] | None = None) -> int:
         prog="OpenTube MP3",
         description="Baixa o audio de links em MP3, M4A, WAV ou OGG.",
     )
+    analisador.add_argument(
+        "--version", action="version", version="OpenTube MP3 1.1.2"
+    )
     analisador.add_argument("urls", nargs="+", help="um ou mais links")
     analisador.add_argument(
         "-o", "--output", default=str(Path.home() / "Music"), help="pasta de saida"

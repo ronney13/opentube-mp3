@@ -28,7 +28,7 @@ namespace OpenTubeMP3.Setup
         // ProductCode atual do MSI. O UpgradeCode e estavel: a deteccao/desinstalacao
         // consulta primeiro os produtos registrados com ele, para continuar funcionando
         // mesmo quando o ProductCode mudar em versoes futuras (exigido pelo MajorUpgrade).
-        private const string ProductCode = "{7C4E2B91-3A65-4D08-B7F2-1E9C6A5D8F43}";
+        private const string ProductCode = "{9A3F6C18-2B54-4E70-A6D1-5F8C3B2E9A74}";
         private const string UpgradeCode = "{6D4B8E2F-91C7-4A5D-8F3B-2E6C9D1A7B54}";
         private const string AppExe = "OpenTube MP3.exe";
         private const string MsiResource = "Payload.msi";
@@ -481,7 +481,7 @@ namespace OpenTubeMP3.Setup
 
             if (step == Step.Welcome)
             {
-                SetHeader("Bem-vindo ao OpenTube MP3", "Instalador versão 1.1.1 • 64 bits");
+                SetHeader("Bem-vindo ao OpenTube MP3", "Instalador versão 1.1.2 • 64 bits");
                 _content.Children.Add(BuildWelcome());
             }
             else if (step == Step.License)

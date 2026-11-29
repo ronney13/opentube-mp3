@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera o tarball de fontes usado pelo spec RPM (sem rpmbuild, no Windows).
 
-Saida: Installer/output/opentube-mp3-1.1.1.tar.gz
+Saida: Installer/output/opentube-mp3-1.1.2.tar.gz
 """
 
 import sys
@@ -17,7 +17,7 @@ from build_deb import make_icon  # noqa: E402
 
 OUTPUT = ROOT / "Installer" / "output"
 NAME = "opentube-mp3"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 ROOTDIR = "%s-%s" % (NAME, VERSION)
 DESTINO = OUTPUT / (ROOTDIR + ".tar.gz")
 

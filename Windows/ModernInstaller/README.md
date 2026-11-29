@@ -1,10 +1,10 @@
-# Instaladores Windows do OpenTube MP3 (v1.1.1)
+# Instaladores Windows do OpenTube MP3 (v1.1.2)
 
 Esta pasta contém as fontes dos instaladores modernos do OpenTube MP3. Os arquivos
 gerados ficam em `Installer\output\` **na raiz do repositório**:
 
 - `Installer\output\OpenTubeMP3-Setup.msi` — MSI WiX 5 (instalável diretamente, interface padrão do Windows Installer).
-- `Installer\output\OpenTubeMP3-Setup-Moderno.exe` — bootstrapper WPF que incorpora o MSI, com licença, opções de atalhos, pasta de instalação, temas claro/escuro e progresso. Não substitui o instalador Inno Setup `OpenTubeMP3-Setup-v1.1.1.exe`, que continua disponível.
+- `Installer\output\OpenTubeMP3-Setup-Moderno.exe` — bootstrapper WPF que incorpora o MSI, com licença, opções de atalhos, pasta de instalação, temas claro/escuro e progresso. Não substitui o instalador Inno Setup `OpenTubeMP3-Setup-v1.1.2.exe`, que continua disponível.
 
 ## Como recompilar
 

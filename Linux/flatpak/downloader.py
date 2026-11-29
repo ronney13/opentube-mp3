@@ -116,6 +116,11 @@ def buscar_youtube(termo: str, limite: int = 10) -> list[dict]:
         "extract_flat": True,
         "noplaylist": True,
         "js_runtimes": detectar_js_runtimes(),
+        # Evita que uma busca travada mantenha a thread viva para sempre.
+        "socket_timeout": 30,
+        "retries": 1,
+        "fragment_retries": 1,
+        "no_warnings": True,
     }
     with yt_dlp.YoutubeDL(opcoes) as ydl:
         info = ydl.extract_info(consulta, download=False)

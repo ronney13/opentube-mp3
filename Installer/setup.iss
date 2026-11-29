@@ -4,7 +4,7 @@
 ; ============================================================
 
 #define MyAppName "OpenTube MP3"
-#define MyAppVersion "1.1.1"
+#define MyAppVersion "1.1.2"
 #define MyAppPublisher "OpenTube MP3 (projeto open source)"
 #define MyAppExeName "OpenTube MP3.exe"
 
@@ -54,5 +54,6 @@ Name: "{group}\Desinstalar {#MyAppName}"; Filename: "{uninstallexe}"; Tasks: sta
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Executar {#MyAppName} agora"; Flags: postinstall nowait skipifsilent unchecked
 
-[UninstallDelete]
-Type: filesandordirs; Name: "{userappdata}\OpenTubeMP3"
+; As preferencias ficam em %APPDATA%\OpenTubeMP3 por usuario e sao mantidas
+; apos a desinstalacao (o instalador roda como administrador, mas nao deve
+; apagar dados de outros usuarios).

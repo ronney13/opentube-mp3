@@ -34,9 +34,9 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="1.1.1" date="2026-11-29">
+    <release version="1.1.2" date="2026-11-29">
       <description>
-        <p>Versão 1.1.1: interface renovada, conversão para MP3/M4A/WAV/OGG,
+        <p>Versão 1.1.2: interface renovada, conversão para MP3/M4A/WAV/OGG,
         playlists, tags ID3 e capa, busca integrada e temas claro e escuro.</p>
       </description>
     </release>

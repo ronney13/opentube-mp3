@@ -2,7 +2,8 @@
     Baixa o FFmpeg para Windows e coloca o ffmpeg.exe em Installer\payload.
     O binario nao fica versionado no GitHub por causa do tamanho (~230 MB).
     Uso: powershell -ExecutionPolicy Bypass -File Windows\baixar_ffmpeg.ps1
-    Opcional: defina FFMPEG_SHA256 com o hash do ZIP para validacao extra.
+    URL e SHA256 fixados na versao 9.0.2. Defina FFMPEG_URL / FFMPEG_SHA256
+    para usar outra versao (o download so prossegue se o hash conferir).
 #>
 $ErrorActionPreference = 'Stop'
 
@@ -29,7 +30,12 @@ if (Test-Path -LiteralPath $destino) {
     Write-Host "ffmpeg.exe existente e suspeito ($existing bytes); baixando novamente." -ForegroundColor Yellow
 }
 
-$url = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip'
+# Versao fixa (evita que um build "latest" mude no meio do CI).
+$url = $env:FFMPEG_URL
+if (-not $url) {
+    $url = 'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip'
+}
+$hashFixo = '60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba'
 # Pasta unica por execucao: evita reaproveitar um ZIP parcial de uma tentativa anterior.
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('opentube-ffmpeg-' + [guid]::NewGuid().ToString('N'))
 $zip = Join-Path $tempRoot 'ffmpeg.zip'
@@ -61,12 +67,12 @@ try {
             if (-not (Test-ZipMagic $zip)) { throw 'O arquivo baixado nao e um ZIP valido (assinatura PK).' }
 
             $expectedHash = $env:FFMPEG_SHA256
-            if ($expectedHash) {
-                $actualHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
-                if ($actualHash -ne $expectedHash.Trim().ToUpperInvariant()) {
-                    throw "SHA256 nao confere: esperado $expectedHash, obtido $actualHash."
-                }
+            if (-not $expectedHash) { $expectedHash = $hashFixo }
+            $actualHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+            if ($actualHash.ToUpperInvariant() -ne $expectedHash.Trim().ToUpperInvariant()) {
+                throw ("SHA256 nao confere: esperado {0}, obtido {1}." -f $expectedHash, $actualHash)
             }
+            Write-Host "SHA256 conferido: $actualHash" -ForegroundColor Green
             $downloaded = $true
         } catch {
             Write-Warning ("Falha no download: " + $_.Exception.Message)

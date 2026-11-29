@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag do Release (ex.: v1.1.1)'
+        description: 'Tag do Release (ex.: v1.1.2)'
         required: true
         type: string
 
@@ -49,7 +49,7 @@ jobs:
 
       - name: Enviar artefato para o SignPath
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: windows-unsigned
           path: unsigned/*
@@ -58,7 +58,7 @@ jobs:
       - name: Assinar com SignPath
         id: signpath
         if: ${{ env.SIGNPATH_API_TOKEN != '' }}
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -95,3 +95,19 @@ jobs:
           if ($arquivos.Count -eq 0) { throw 'Nenhum arquivo assinado encontrado.' }
           gh release upload $env:TAG @arquivos --clobber
           Write-Host "Release $env:TAG atualizado com $($arquivos.Count) arquivo(s) assinado(s)."
+
+      - name: Atualizar SHA256SUMS.txt apos assinar
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force all | Out-Null
+          gh release download $env:TAG --dir all
+          Get-ChildItem all -File |
+            Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
+            ForEach-Object {
+              $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$hash  $($_.Name)"
+            } | Sort-Object | Set-Content -Path all\SHA256SUMS.txt -Encoding ascii
+          gh release upload $env:TAG all\SHA256SUMS.txt --clobber
+          Get-Content all\SHA256SUMS.txt
